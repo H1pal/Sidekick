@@ -9,3 +9,10 @@ dist/
 .env
 .env.*
 !.env.example
+
+# IntelliJ and Gradle development caches
+.gradle/
+.intellijPlatform/
+.kotlin/
+.idea/
+samples/junit/target/

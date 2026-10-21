@@ -8,7 +8,7 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 2026-10-21 기준, 기획부터 배포까지의 로드맵을 보완하고 M0의 첫 macOS 패널을 구현했다. 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료, 화면 변경 시 위치 제한이 동작한다. 위치 계산 7개와 실제 AppKit 창 동작 3개 테스트, 포맷 검사와 빌드가 통과했다. 개발용 앱 패키지도 실행했다.
 
-IDEA 연동과 로컬 통신은 다음 기술 검증이다. 실제 드래그·전체 화면·물리 모니터 제거·VoiceOver 검증이 남아 있어 DEV-01 전체와 M0를 완료로 표시하지 않는다.
+IDEA 플러그인·JUnit 재현 프로젝트와 로컬 통신에 필요한 계약·상태 처리 기반을 개발 중이다. 이 작업의 검증 결과는 아직 대기 상태다. 실제 드래그·전체 화면·물리 모니터 제거·VoiceOver 검증도 남아 있어 DEV-01 전체와 M0를 완료로 표시하지 않는다. 개발부터 실제 배포까지 [연속 실행 계획](tasks/continuous-plan.md)에 따라 작업을 이어가고, [실행 기록](tasks/execution-log.md)에 증거와 확인할 사항을 남긴다.
 
 ## 핵심 경험
 
@@ -55,6 +55,7 @@ IDEA 연동과 로컬 통신은 다음 기술 검증이다. 실제 드래그·�
 
 - [전체 로드맵](docs/roadmap.md) · [개발 준비 점검](docs/readiness.md)
 - [M0 기술 검증 계획](docs/m0-plan.md) · [구현 계획](tasks/plan.md) · [작업 목록](tasks/todo.md)
+- [연속 실행 계획](tasks/continuous-plan.md) · [실행 기록·질문](tasks/execution-log.md) · [과거 내보내기 기준](docs/reference/baseline.md)
 - [첫 패널 검증 결과와 수동 체크리스트](docs/verification/m0-panel.md)
 - [하위 에이전트 구성](docs/subagents.md) · [공통 운영 지침](AGENTS.md)
 
