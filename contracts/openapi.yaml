@@ -1,0 +1,356 @@
+openapi: 3.1.0
+info:
+  title: Sidekick state contract slice
+  version: 1.0.0-draft
+  description: Protocol major 1. Draft data contracts for the in-memory reducer only.
+    HTTP transport, session registration, authentication, heartbeat, commands and
+    persistence are not implemented by this slice. Unknown optional properties are
+    ignored. UUIDs compare by UUID value, independent of hexadecimal case. Deduplication
+    compares decoded known fields. The caller must serialize session mutations.
+servers:
+- url: http://127.0.0.1:{port}/v1
+  variables:
+    port:
+      default: '49152'
+      description: OS-assigned loopback port; illustrative default only
+security:
+- BearerToken: []
+paths:
+  /sessions/{session_id}/events:
+    post:
+      description: Ordered atomic batch. Start sequence is 1; finish normally 2. Duplicate
+        event ID and same known fields return duplicate; changed fields conflict.
+        Lower sequence is ignored. Same sequence with another event ID conflicts.
+        Gaps and missing starts require a snapshot. Terminal runs cannot return to
+        running.
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/UUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunEventBatch'
+      responses:
+        '200':
+          description: Applied atomically or returned prior idempotent receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunEventReceipt'
+        '403':
+          description: Session, connector or project ownership denied
+        '409':
+          description: ID/sequence conflict or RESYNC_REQUIRED
+        '422':
+          description: Invalid event or snapshot fields; no partial state change
+  /sessions/{session_id}/snapshot:
+    put:
+      description: Complete serialized snapshot. Same ID and body returns the original
+        receipt without reapplying. Changed body conflicts. Only strictly newer sequences
+        replace known runs. Missing running runs become interrupted locally; omitted
+        projects become offline while history is retained. Project/run IDs must be
+        unique; each run belongs to a listed project. A new app session uses a new
+        reducer.
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/UUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunSnapshot'
+      responses:
+        '200':
+          description: Applied atomically or returned prior idempotent receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunSnapshotReceipt'
+        '403':
+          description: Session, connector or project ownership denied
+        '409':
+          description: ID/sequence conflict or RESYNC_REQUIRED
+        '422':
+          description: Invalid event or snapshot fields; no partial state change
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+  schemas:
+    UUID:
+      type: string
+      format: uuid
+    Timestamp:
+      type: string
+      format: date-time
+      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$
+      description: UTC Z; whole or fractional seconds. Receivers preserve the supplied
+        value.
+    DisplayName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      pattern: ^[^\u0000-\u001f\u007f-\u009f]+$
+    Counts:
+      type: object
+      properties:
+        passed:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        skipped:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - passed
+      - failed
+      - skipped
+      - total
+      description: All counts are nonnegative and passed + failed + skipped equals
+        total; the reducer enforces the sum with overflow protection.
+    Project:
+      type: object
+      properties:
+        project_id:
+          $ref: '#/components/schemas/UUID'
+        display_name:
+          $ref: '#/components/schemas/DisplayName'
+      required:
+      - project_id
+      - display_name
+    RunStartedData:
+      type: object
+      properties:
+        display_name:
+          $ref: '#/components/schemas/DisplayName'
+        runner:
+          const: idea_junit
+        started_at:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - display_name
+      - runner
+      - started_at
+    RunFinishedData:
+      type: object
+      properties:
+        status:
+          enum:
+          - passed
+          - failed
+          - cancelled
+          - unknown
+        finished_at:
+          $ref: '#/components/schemas/Timestamp'
+        counts:
+          anyOf:
+          - $ref: '#/components/schemas/Counts'
+          - type: 'null'
+        reason:
+          enum:
+          - test_failure
+          - process_error
+          - user_cancel
+          - no_tests
+          - incomplete_results
+          - null
+      required:
+      - status
+      - finished_at
+      - counts
+      - reason
+      allOf:
+      - &id006
+        if:
+          properties:
+            status:
+              const: passed
+          required:
+          - status
+        then:
+          properties:
+            counts:
+              allOf:
+              - $ref: '#/components/schemas/Counts'
+              - properties:
+                  passed:
+                    minimum: 1
+                  failed:
+                    const: 0
+          required:
+          - counts
+    StartedEvent:
+      type: object
+      properties:
+        event_id: &id001
+          $ref: '#/components/schemas/UUID'
+        run_id: &id002
+          $ref: '#/components/schemas/UUID'
+        project_id: &id003
+          $ref: '#/components/schemas/UUID'
+        sequence:
+          const: 1
+        occurred_at: &id004
+          $ref: '#/components/schemas/Timestamp'
+        type:
+          const: run.started
+        data:
+          $ref: '#/components/schemas/RunStartedData'
+      required: &id005
+      - event_id
+      - run_id
+      - project_id
+      - sequence
+      - occurred_at
+      - type
+      - data
+    FinishedEvent:
+      type: object
+      properties:
+        event_id: *id001
+        run_id: *id002
+        project_id: *id003
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at: *id004
+        type:
+          const: run.finished
+        data:
+          $ref: '#/components/schemas/RunFinishedData'
+      required: *id005
+    RunEvent:
+      oneOf:
+      - $ref: '#/components/schemas/StartedEvent'
+      - $ref: '#/components/schemas/FinishedEvent'
+    RunEventBatch:
+      type: object
+      properties:
+        events:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/RunEvent'
+      required:
+      - events
+    RunSnapshotEntry:
+      type: object
+      properties:
+        run_id:
+          $ref: '#/components/schemas/UUID'
+        project_id:
+          $ref: '#/components/schemas/UUID'
+        display_name:
+          $ref: '#/components/schemas/DisplayName'
+        sequence:
+          type: integer
+          minimum: 1
+        status:
+          enum:
+          - running
+          - passed
+          - failed
+          - cancelled
+          - unknown
+        started_at:
+          $ref: '#/components/schemas/Timestamp'
+        finished_at:
+          anyOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        counts:
+          anyOf:
+          - $ref: '#/components/schemas/Counts'
+          - type: 'null'
+      required:
+      - run_id
+      - project_id
+      - display_name
+      - sequence
+      - status
+      - started_at
+      allOf:
+      - *id006
+      - if:
+          properties:
+            status:
+              const: running
+          required:
+          - status
+        then:
+          properties:
+            finished_at:
+              type: 'null'
+        else:
+          required:
+          - finished_at
+          properties:
+            finished_at:
+              $ref: '#/components/schemas/Timestamp'
+    RunSnapshot:
+      type: object
+      properties:
+        snapshot_id:
+          $ref: '#/components/schemas/UUID'
+        projects:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/Project'
+        runs:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/RunSnapshotEntry'
+      required:
+      - snapshot_id
+      - projects
+      - runs
+    RunEventReceipt:
+      type: object
+      properties:
+        accepted_event_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+        duplicate_event_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+        ignored_event_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+      required:
+      - accepted_event_ids
+      - duplicate_event_ids
+      - ignored_event_ids
+    RunSnapshotReceipt:
+      type: object
+      properties:
+        accepted_run_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+        ignored_run_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUID'
+      required:
+      - accepted_run_ids
+      - ignored_run_ids
