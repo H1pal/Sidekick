@@ -1,0 +1,36 @@
+{
+  "events": [
+    {
+      "event_id": "10000000-0000-4000-8000-000000000001",
+      "run_id": "20000000-0000-4000-8000-000000000001",
+      "project_id": "30000000-0000-4000-8000-000000000001",
+      "sequence": 1,
+      "occurred_at": "2026-10-18T03:10:00Z",
+      "type": "run.started",
+      "data": {
+        "display_name": "ExampleTest",
+        "runner": "idea_junit",
+        "started_at": "2026-10-18T03:10:00Z"
+      }
+    },
+    {
+      "event_id": "10000000-0000-4000-8000-000000000002",
+      "run_id": "20000000-0000-4000-8000-000000000001",
+      "project_id": "30000000-0000-4000-8000-000000000001",
+      "sequence": 2,
+      "occurred_at": "2026-10-18T03:10:01.123Z",
+      "type": "run.finished",
+      "data": {
+        "status": "unknown",
+        "finished_at": "2026-10-18T03:10:01.123Z",
+        "counts": {
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "total": 0
+        },
+        "reason": "no_tests"
+      }
+    }
+  ]
+}
