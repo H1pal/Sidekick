@@ -369,3 +369,82 @@ func invalidSuccessCountsAreRejected(_ counts: RunCounts) throws {
   batch.events[0].occurredAt = "2026-02-30T03:10:00Z"
   expectError(.validationFailed, index: 0) { _ = try apply([batch.events[0]], to: &state) }
 }
+
+@Test(arguments: [1, 120])
+func canonicallyEquivalentEventNameChangesConflict(_ count: Int) throws {
+  var state = try reducer()
+  let batch: RunEventBatch = try fixture("events-passed")
+  var original = batch.events[0]
+  original.data = .started(
+    RunStartedData(displayName: String(repeating: "\u{00E9}", count: count), startedAt: timestamp))
+  _ = try apply([original], to: &state)
+  var changed = original
+  changed.data = .started(
+    RunStartedData(displayName: String(repeating: "e\u{0301}", count: count), startedAt: timestamp))
+  expectError(.eventIDConflict, index: 0) { _ = try apply([changed], to: &state) }
+  #expect(state.runs[runID]?.displayName.unicodeScalars.count == count)
+  #expect(try apply([original], to: &state).duplicateEventIDs == [original.eventID])
+}
+
+@Test(arguments: [1, 120], [true, false])
+func canonicallyEquivalentSnapshotNameChangesConflict(_ count: Int, _ projectName: Bool) throws {
+  var state = try reducer()
+  let originalName = String(repeating: "\u{00E9}", count: count)
+  let changedName = String(repeating: "e\u{0301}", count: count)
+  var original = RunSnapshot(
+    snapshotID: UUID(), projects: [RunProject(projectID: projectID, displayName: "Project")],
+    runs: [snapshotEntry()])
+  if projectName {
+    original.projects[0].displayName = originalName
+  } else {
+    original.runs[0].displayName = originalName
+  }
+  let first = try state.apply(original, sessionID: sessionID, connectorID: connectorID)
+  var changed = original
+  if projectName {
+    changed.projects[0].displayName = changedName
+  } else {
+    changed.runs[0].displayName = changedName
+  }
+  expectError(.snapshotIDConflict) {
+    _ = try state.apply(changed, sessionID: sessionID, connectorID: connectorID)
+  }
+  let storedName =
+    projectName ? state.projects[projectID]?.displayName : state.runs[runID]?.displayName
+  #expect(storedName?.unicodeScalars.count == count)
+  #expect(try state.apply(original, sessionID: sessionID, connectorID: connectorID) == first)
+}
+
+@Test(arguments: ["occurred_at", "started_at", "finished_at"])
+func nonASCIIFractionDigitsAreRejectedInEvents(_ field: String) throws {
+  var state = try reducer()
+  var batch: RunEventBatch = try fixture("events-passed")
+  let invalidTime = "2026-10-18T03:10:00.\u{0661}Z"
+  var failingIndex = 0
+  switch field {
+  case "occurred_at": batch.events[0].occurredAt = invalidTime
+  case "started_at":
+    batch.events[0].data = .started(RunStartedData(displayName: "Tests", startedAt: invalidTime))
+  default:
+    failingIndex = 1
+    batch.events[1].data = .finished(
+      RunFinishedData(status: .cancelled, finishedAt: invalidTime, counts: nil, reason: .userCancel)
+    )
+  }
+  expectError(.validationFailed, index: failingIndex) { _ = try apply(batch.events, to: &state) }
+  #expect(state.runs.isEmpty)
+}
+
+@Test(arguments: [true, false])
+func nonASCIIFractionDigitsAreRejectedInSnapshots(_ startedAt: Bool) throws {
+  var state = try reducer()
+  var entry = snapshotEntry(status: .passed, sequence: 2)
+  let invalidTime = "2026-10-18T03:10:00.\u{0661}Z"
+  if startedAt { entry.startedAt = invalidTime } else { entry.finishedAt = invalidTime }
+  let snapshot = RunSnapshot(
+    snapshotID: UUID(), projects: Array(state.projects.values), runs: [entry])
+  expectError(.validationFailed) {
+    _ = try state.apply(snapshot, sessionID: sessionID, connectorID: connectorID)
+  }
+  #expect(state.runs.isEmpty)
+}

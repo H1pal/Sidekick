@@ -41,7 +41,9 @@ public struct RunReducer: Sendable {
   ) throws -> RunSnapshotReceipt {
     try requireOwnership(sessionID: sessionID, connectorID: connectorID)
     if let previous = snapshotsByID[snapshot.snapshotID] {
-      guard previous == snapshot else { throw RunContractError(.snapshotIDConflict) }
+      guard try encodedIdentity(previous) == encodedIdentity(snapshot) else {
+        throw RunContractError(.snapshotIDConflict)
+      }
       return snapshotReceipts[snapshot.snapshotID]!
     }
     try validate(snapshot)
@@ -98,7 +100,9 @@ public struct RunReducer: Sendable {
 
   private mutating func applyEvent(_ event: RunEvent, receipt: inout RunEventReceipt) throws {
     if let previous = eventsByID[event.eventID] {
-      guard previous == event else { throw RunContractError(.eventIDConflict) }
+      guard try encodedIdentity(previous) == encodedIdentity(event) else {
+        throw RunContractError(.eventIDConflict)
+      }
       receipt.duplicateEventIDs.append(event.eventID)
       return
     }
@@ -133,6 +137,13 @@ public struct RunReducer: Sendable {
     }
     eventsByID[event.eventID] = event
     receipt.acceptedEventIDs.append(event.eventID)
+  }
+
+  /// Compare known payload fields without Swift String's canonical Unicode equivalence.
+  private func encodedIdentity<T: Encodable>(_ payload: T) throws -> Data {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    return try encoder.encode(payload)
   }
 
   private func validate(_ event: RunEvent) throws {
@@ -204,7 +215,7 @@ public struct RunReducer: Sendable {
   private func validTimestamp(_ value: String) -> Bool {
     guard
       value.range(
-        of: #"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$"#,
+        of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$"#,
         options: .regularExpression) != nil
     else { return false }
     // Validate the calendar portion separately: Foundation normalizes impossible dates.
