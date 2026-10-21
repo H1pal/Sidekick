@@ -6,9 +6,9 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 ## 현재 상태
 
-2026-10-21 기준, 기획부터 배포까지의 로드맵을 보완하고 M0의 첫 macOS 패널을 구현했다. 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료, 화면 변경 시 위치 제한이 동작한다. 위치 계산 7개와 실제 AppKit 창 동작 3개 테스트, 포맷 검사와 빌드가 통과했다. 개발용 앱 패키지도 실행했다.
+2026-10-22 재개 기준, M0의 첫 macOS 패널 초기 구성을 구현하고 [PR #4](https://github.com/H1pal/Sidekick/pull/4)를 `develop`에 병합했다(`4716c16`). 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료, 화면 변경 시 위치 제한이 동작한다. 위치 계산 7개와 실제 AppKit 창 동작 3개 테스트, 포맷 검사와 빌드가 통과했다. 개발용 앱 패키지도 실행했다.
 
-IDEA 플러그인·JUnit 재현 프로젝트와 로컬 통신에 필요한 계약·상태 처리 기반을 개발 중이다. 이 작업의 검증 결과는 아직 대기 상태다. 실제 드래그·전체 화면·물리 모니터 제거·VoiceOver 검증도 남아 있어 DEV-01 전체와 M0를 완료로 표시하지 않는다. 개발부터 실제 배포까지 [연속 실행 계획](tasks/continuous-plan.md)에 따라 작업을 이어가고, [실행 기록](tasks/execution-log.md)에 증거와 확인할 사항을 남긴다.
+계약·상태 기반의 [PR #5](https://github.com/H1pal/Sidekick/pull/5)는 `70b9901`, IDEA 플러그인의 [PR #7](https://github.com/H1pal/Sidekick/pull/7)은 `78d97de`로 develop에 병합됐다. 자동 검사·독립 리뷰는 통과했지만 실제 JUnit GUI 6개 시나리오·결과 복귀는 검증 대기다. [#6 브리지](https://github.com/H1pal/Sidekick/issues/6)는 `/private/tmp/sidekick-bridge`에서 health·인증·Keychain·discovery 첫 구현 단위를 개발 중이며 로컬 테스트 13개가 통과했다. 최종 전체 검사·CI와 세션·이벤트·앱 통합은 아직 완료하지 않았다. [#8 Kotlin wire 계약](https://github.com/H1pal/Sidekick/issues/8)은 별도 worktree에서 공통 fixture 소비자 검증에 착수했다. 원본 작업 폴더는 origin 미설정·`codex/m0-panel`의 미커밋 snapshot을 보존하며 worktree 결과와 아직 동기화하지 않았다. 실제 드래그·전체 화면·물리 모니터 제거·VoiceOver 검증도 남아 있어 DEV-01 전체와 M0를 완료로 표시하지 않는다. 개발부터 실제 배포까지 [연속 실행 계획](tasks/continuous-plan.md)에 따라 작업을 이어가고, [실행 기록](tasks/execution-log.md)에 증거와 확인할 사항을 남긴다.
 
 ## 핵심 경험
 

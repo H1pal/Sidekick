@@ -1,6 +1,6 @@
 # 개발부터 실제 배포까지의 연속 실행 계획
 
-기준일: 2026-10-21 · 상태: 진행 중 · 제품 가칭: Sidekick
+기준일: 2026-10-21 · 상태 갱신: 2026-10-22 · 상태: 진행 중 · 제품 가칭: Sidekick
 
 사용자 지시는 개발과 실제 배포가 끝날 때까지 작업을 반복하고, 모호하거나 확인이 필요한 결정은 질문하는 것이다. [로드맵](../docs/roadmap.md)의 범위와 완료 기준을 따른다. 기존 [패널 구현 계획](plan.md)은 DEV-01의 이력으로 유지한다. 현재 상태는 [작업 목록](todo.md), 실행 근거와 질문 답변은 [실행 기록](execution-log.md)에 남긴다.
 
@@ -14,9 +14,9 @@
 
 | 단위 | 작업과 담당 | 의존성 | 완료 증거 | 현재 상태 |
 | --- | --- | --- | --- | --- |
-| RUN-01 | DEV-02: dev_worker가 IDEA 플러그인·JUnit 재현 프로젝트·검사 스크립트 구성 | 설치된 IDEA·JBR 확인 | 플러그인 빌드/테스트·Plugin Verifier, IDE 샌드박스에서 시작·통과·실패·취소·0개·미확정 및 정확한 실행 탭 복귀 기록 | 진행 중, 결과 대기 |
-| RUN-02 | DEV-04 일부 선행: 상태 작업 담당이 OpenAPI·공통 fixture·Swift Core 모델/환원기 구성 | 기존 F-02~06와 API 초안 | 파싱·상태 전이·취소/미확정·프로젝트/실행 분리·중복/역순 테스트, 양쪽 구현 대조 | 진행 중, 결과 대기 |
-| RUN-03 | DEV-03: 인증된 loopback 연결과 보안 저장·토큰 수명주기 | RUN-01/02 결과, 서버 라이브러리 비교 | loopback 제한·비인증 거절·토큰 폐기·재시작 재연결·재동기화 통합 검사 | 대기 |
+| RUN-01 | DEV-02: dev_worker가 IDEA 플러그인·JUnit 재현 프로젝트·검사 스크립트 구성 | 설치된 IDEA·JBR 확인 | 플러그인 빌드/테스트·Plugin Verifier, IDE 샌드박스에서 시작·통과·실패·취소·0개·미확정 및 정확한 실행 탭 복귀 기록 | PR #7 develop 병합·CI/독립 리뷰 통과, 실제 GUI 6개·복귀 검증 대기 |
+| RUN-02 | DEV-04 일부 선행: 상태 작업 담당이 OpenAPI·공통 fixture·Swift Core 모델/환원기 구성 | 기존 F-02~06와 API 초안 | 파싱·상태 전이·취소/미확정·프로젝트/실행 분리·중복/역순 테스트, 양쪽 구현 대조 | PR #5 develop 병합, Core 35개+AppKit 3개·리뷰 수정 통과. DEV-04 전체는 미완료 |
+| RUN-03 | DEV-03: 인증된 loopback 연결과 보안 저장·토큰 수명주기 | RUN-01/02 결과, 서버 라이브러리 비교 | loopback 제한·비인증 거절·토큰 폐기·재시작 재연결·재동기화 통합 검사 | #6 첫 구현 단위 진행 중. 세션·이벤트·앱 통합 미구현 |
 | RUN-04 | DEV-02/03 통합: 실제 IDEA JUnit → 앱 상태 → 요청한 결과 탭 | RUN-01~03 | 6개 시나리오, 두 프로젝트·동시 실행·결과 누락, 잘못된 결과 열기 0건의 실행 기록 | 대기 |
 | RUN-05 | DEV-01c·CHECK-M0: 실제 패널 사용과 지원 조합/ADR 확정 | RUN-04, 실제 GUI/장비 | 메뉴·입력·드래그·전체 화면·모니터 제거·VoiceOver, OS/IDE/JDK·라이브러리 제약 기록 | 대기 |
 | RUN-06 | DEV-04 나머지: 저장·스냅샷·공통 계약 확정 | CHECK-M0와 선행 계약 결과 | Swift/Kotlin 계약 테스트·원자성·재시작 복구·중복/역순·마이그레이션 검사 | 대기 |
@@ -27,18 +27,19 @@
 | RUN-11 | DEV-11: 정식 서명·공증·설치 검증 | RUN-10, Apple 계정/인증서/공증 자격 증명 | Developer ID·Hardened Runtime·공증/staple·Gatekeeper·깨끗한 환경의 설치/연결/제거·플러그인 ZIP/Verifier | 대기 |
 | RUN-12 | DEV-12·CHECK-RELEASE: 파일럿 후 실제 배포 | RUN-11, 파일럿 결과와 출시 결함 해결 | 실제 대상에 게시된 앱/플러그인 URL·태그·commit·체크섬·다운로드/설치·이전 정상 패키지 기록 | 대기 |
 
-RUN-01과 RUN-02는 파일 소유권을 나눠 병렬 수행한다. DEV-04의 계약·상태 처리 일부를 앞당기는 이유는 M0의 브리지 통합에 입력·출력과 상태 판정 기준이 필요하기 때문이다. 이는 M1 진입이나 DEV-04 전체 완료를 뜻하지 않는다. CHECK-M0와 CHECK-M1의 완료 조건은 유지한다.
+RUN-01과 RUN-02는 파일 소유권을 나눠 수행했고 PR #7/#5로 develop에 병합했다. RUN-01의 실제 GUI 증거와 RUN-02의 양쪽 통합 대조는 남아 있다. DEV-04의 계약·상태 처리 일부를 앞당기는 이유는 M0의 브리지 통합에 입력·출력과 상태 판정 기준이 필요하기 때문이다. 이는 M1 진입이나 DEV-04 전체 완료를 뜻하지 않는다. CHECK-M0와 CHECK-M1의 완료 조건은 유지한다.
 
 RUN-05의 수동 검증과 계정 준비처럼 독립적인 작업은 필요한 환경이 확보되면 먼저 수행할 수 있다. 문서 정리와 검증은 각 단위마다 수행하며 마지막에 한꺼번에 성공으로 표시하지 않는다.
 
-## 현재 파일 소유권
+## 분담과 인계 상태
 
 | 담당 | 배정 범위 | 인계 |
 | --- | --- | --- |
-| dev_worker | `plugins/intellij/**`, `samples/junit/**`, `scripts/check-plugin.sh` | DEV-02 구현·검사 결과와 실제 IDE에서 남은 검증 |
-| 상태 작업 담당(dev_worker_state) | 배정된 Swift Core 모델/환원기와 `contracts/fixtures/**`, OpenAPI | DEV-03 선행 기반·DEV-04 일부의 계약/상태 검증 결과 |
+| dev_worker | 플러그인·JUnit 샘플·검사 스크립트 | PR #7 병합. 실제 GUI 6개·결과 복귀 검증 인계 |
+| 상태 작업 담당(dev_worker_state) | Swift Core 모델/환원기·fixture·OpenAPI | PR #5 병합. 저장·스냅샷·통합 계약 검증은 후속 |
+| 브리지 담당 | `/private/tmp/sidekick-bridge`, `feature/#6-authenticated-loopback-bridge` | #6 health/auth/Keychain/discovery 첫 단위와 서버 후보 검증 중 |
 | docs_worker | `README.md`, `docs/**`, `tasks/**` | 확인된 상태·이 실행 계획·증거·질문 기록 |
-| git_manager | 프로젝트 내부 Git 상태 변경 | 담당자 쓰기 종료 후 명시한 파일의 검토·커밋 |
+| git_manager | 배정된 체크아웃의 Git·PR·리뷰·병합 | #9 문서 worktree에서 원본 백업 검증·문서 PR 준비. 원본 동기화는 후속 명시 배정 |
 
 `dev_worker_state`는 이번 상태 작업의 위임 이름이다. 등록된 공통 역할 세 개는 [하위 에이전트 구성](../docs/subagents.md)을 따른다. 현재 세션은 역할 TOML 지침을 읽고 명시적으로 위임하며 프로젝트 자동 로딩을 확인했다고 주장하지 않는다.
 
@@ -48,7 +49,7 @@ RUN-05의 수동 검증과 계정 준비처럼 독립적인 작업은 필요한 
 
 Apple Development 인증서는 1개 확인했지만 Developer ID Application 인증서는 없다. 배포용 Developer ID·공증 준비와 Sidekick 이름·자작 기본 캐릭터에 대한 답변은 [질문 기록](execution-log.md)에 대기 상태로 둔다. 원격 `main`의 기존 MIT 라이선스는 보존한다. 로컬 구현은 계속 진행한다.
 
-RUN-03의 HTTP 서버 임시 후보는 [FlyingFox 0.27.1](../docs/adr/001-local-http-server.md)이다. 실제 loopback bind·인증·본문 제한·종료/재시작 검증을 거쳐 최종 선택한다.
+RUN-03의 최초 후보 FlyingFox 0.27.1은 TCP 검사에서 탈락했다. 현재 [SwiftNIO 2.104.0 후보](../docs/adr/001-local-http-server.md)의 로컬 초기 검사 3개에 이어 브리지 로컬 테스트 13개 통과를 확인했고, swift-collections 1.2.1을 CI Swift 6.1.2 호환 조건에 맞춰 고정한 상태로 검증 중이다. 전체 TCP 경계·인증·본문 제한·종료/재시작·CI 검증 후 확정한다. 원본 `/Users/gmlvkf282/Desktop/Sidekick`은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 worktree 검증 결과와 아직 동기화하지 않았다.
 
 ## 종료 판정
 

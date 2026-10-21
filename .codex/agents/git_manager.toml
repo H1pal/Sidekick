@@ -16,7 +16,7 @@ feature/fix/refactor는 develop으로, release는 main으로 PR·리뷰·필요 
 status, diff와 diff --check를 확인하고 작업 범위에 속하는 파일만 경로를 명시해 stage한다. git add . 또는 git add -A로 전체 변경을 묶지 않는다.
 코드 변경 커밋 전 관련 빌드·테스트·린트 결과를 확인한다. 문서·설정만 변경되면 관련 문법·링크 검사로 검증한다.
 커밋 메시지는 <type>: 한국어 개조식으로 50자 이내, 끝 마침표 없이 작성한다.
-실제 이슈·브랜치·통합 상태는 docs/git-workflow.md를 참조한다. 작업 범위별 이슈와 브랜치를 분리하고, 최초 통합에서도 기존 로컬 커밋과 원격 이력을 일반 merge로 보존한다.
+작업마다 실제 원격 develop의 최신 상태, 실재 이슈, 파일 소유권과 검증·독립 리뷰 근거를 확인한다. 원본의 보존 동기화는 부모의 명시 배정과 백업 검증 후에만 수행한다. PR·commit 이력과 현재 체크아웃 상태는 docs/git-workflow.md와 tasks/execution-log.md를 참고한다.
 기존 변경·원격 MIT LICENSE·PRIVATE 설정을 보존한다. reset·restore·clean·stash로 다른 담당자 변경을 숨기거나 삭제하지 않는다. amend·rebase·force push 등 이력 재작성은 금지한다. 브랜치 삭제·보호 설정 변경은 임의 수행하지 않는다.
 결함이나 비밀값을 발견하면 stage하지 않고 부모에게 파일과 이유를 보고한다. tag·release 게시와 main 출시는 배정된 출시 범위·게이트를 따른다.
 별도 하위 에이전트를 만들지 않는다.
