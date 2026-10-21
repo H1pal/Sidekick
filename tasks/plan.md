@@ -1,10 +1,10 @@
 # Sidekick M0 Panel Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+상태: 2026-10-21 · Task 1과 Task 2의 구현·자동 검증 완료. 수동 검증은 [검증 기록](../docs/verification/m0-panel.md)에 남긴다.
 
 **Goal:** 다른 앱의 입력 포커스를 유지하는 작은 macOS 패널과 메뉴 복구 동작을 검증한다.
 
-**Architecture:** SwiftPM 실행 파일이 AppKit 수명주기와 메뉴·NSPanel을 관리한다. SwiftUI는 정적인 임시 외형만 표시한다. Foundation 기반 위치 계산을 별도 라이브러리로 두고 Swift Testing으로 검증한다.
+**Architecture:** SwiftPM 실행 파일이 AppKit 수명주기와 메뉴·NSPanel을 관리한다. SwiftUI는 정적인 임시 외형만 표시한다. CoreGraphics 기반 위치 계산을 별도 라이브러리로 두고 Swift Testing으로 검증한다.
 
 **Tech Stack:** Swift 6 / SwiftPM / AppKit / SwiftUI / Swift Testing. 외부 패키지 없음.
 
@@ -30,24 +30,31 @@
 
 **Files:** `apps/macos/Package.swift`, `apps/macos/Sources/SidekickCore/PanelPlacement.swift`, `apps/macos/Tests/SidekickCoreTests/PanelPlacementTests.swift`
 
-**Interfaces:** `PanelPlacement.defaultFrame(in:size:inset:) -> CGRect`, `PanelPlacement.constrainedFrame(_:to:inset:) -> CGRect`. Foundation CGRect를 입력·출력으로 사용한다.
+**Interfaces:** `PanelPlacement.defaultFrame(in:size:inset:) -> CGRect`, `PanelPlacement.constrainedFrame(_:to:inset:) -> CGRect`. CoreGraphics CGRect를 입력·출력으로 사용한다.
 
-- [ ] 기본 배치·음수 원점·화면 밖 복구·오버사이즈·좁은 화면을 검증하는 테스트 작성
-- [ ] 구현 전 테스트 실패 확인
-- [ ] 위치 계산을 구현하고 전체 테스트 통과
-- [ ] `swift build --package-path apps/macos` 통과
+- [x] 기본 배치·음수 원점·화면 밖 복구·오버사이즈·좁은 화면을 검증하는 테스트 작성
+- [x] 구현 전 테스트 실패 확인
+- [x] 위치 계산을 구현하고 전체 테스트 통과
+- [x] `swift build --package-path apps/macos` 통과
 
 ## Task 2: 비활성 패널과 메뉴 바
 
-**Files:** `apps/macos/Sources/SidekickApp/main.swift`, `apps/macos/Sources/SidekickApp/CompanionPanel.swift`, `scripts/check.sh`, README의 실행 안내
+**Files:** `apps/macos/Sources/SidekickApp/main.swift`, `apps/macos/Sources/SidekickUI/CompanionPanel.swift`, `apps/macos/Tests/SidekickUITests/CompanionPanelTests.swift`, `apps/macos/Support/Info.plist`, `scripts/check.sh`, `scripts/package-dev.sh`, README의 실행 안내
 
 **Interfaces:** 앱 시작 시 패널 표시. 메뉴에서 표시·숨김·복구·종료. 화면 변경 이벤트에서 Task 1의 위치 계산 사용.
 
-- [ ] AppKit 런타임 검증에서 창 미생성·포커스 탈취·복구 실패를 탐지하도록 검사 구성
-- [ ] 비활성 NSPanel과 정적 SwiftUI 외형, 메뉴 구현
-- [ ] 숨김 후 다시 표시·화면 밖 이동 후 복구·전면 앱 유지 런타임 검사
-- [ ] 빌드·자동 테스트·포맷 검사 수행
-- [ ] 드래그·전체 화면·실제 모니터 제거·VoiceOver 수동 체크리스트 기록
+- [x] AppKit 런타임 검증에서 창 미생성·포커스 탈취·복구 실패를 탐지하도록 검사 구성
+- [x] 비활성 NSPanel과 정적 SwiftUI 외형, 메뉴 구현
+- [x] 숨김 후 다시 표시·화면 밖 이동 후 복구·전면 앱 유지 런타임 검사
+- [x] 빌드·자동 테스트·포맷 검사 수행
+- [x] 드래그·전체 화면·실제 모니터 제거·VoiceOver 수동 체크리스트 기록
+- [ ] 실제 메뉴 클릭·드래그·전체 화면·모니터 제거·VoiceOver 수동 검증 수행
+
+## 구현 결정
+
+- 위치 계산은 CoreGraphics를 명시적으로 import한다. 현재 Swift SDK에서 Foundation만 사용하면 CGRect 편의 생성자 테스트가 컴파일되지 않았다.
+- NSPanel은 `SidekickUI` 라이브러리에 두어 실제 창 동작을 테스트한다. 실행 파일은 AppDelegate와 메뉴 수명주기를 관리한다.
+- 수동 하드웨어·접근성 검증은 자동 테스트와 구분한다. 수행되지 않은 항목을 통과로 추정하지 않는다.
 
 ## Checkpoint: DEV-01
 
