@@ -63,3 +63,23 @@ jobs:
         run: ./scripts/check.sh
       - name: Package and verify development app
         run: ./scripts/package-dev.sh
+
+  plugin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java 25 and cache Gradle dependencies
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+          cache-dependency-path: |
+            plugins/intellij/*.gradle.kts
+            plugins/intellij/gradle.properties
+            plugins/intellij/gradle/wrapper/gradle-wrapper.properties
+      - name: Test and package plugin against official IDEA 2026.2.2 SDK
+        run: ./scripts/check-plugin.sh -PideaPath=
