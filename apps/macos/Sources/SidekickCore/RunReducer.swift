@@ -211,19 +211,28 @@ public struct RunReducer: Sendable {
       && !value.unicodeScalars.contains(where: { $0.value < 32 || (127...159).contains($0.value) })
   }
 
-  /// UTC Z timestamps are preserved as sent; seconds and fractional seconds are accepted.
+  /// UTC Z timestamps use the proleptic Gregorian calendar and preserve fractional text.
   private func validTimestamp(_ value: String) -> Bool {
     guard
       value.range(
-        of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$"#,
+        of: #"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z\z"#,
         options: .regularExpression) != nil
     else { return false }
-    // Validate the calendar portion separately: Foundation normalizes impossible dates.
-    // Fractions stay opaque so nanosecond text is not rounded through a floating-point Date.
-    let wholeSeconds = String(value.prefix(19)) + "Z"
-    let formatter = ISO8601DateFormatter()
-    formatter.formatOptions = [.withInternetDateTime]
-    guard let date = formatter.date(from: wholeSeconds) else { return false }
-    return formatter.string(from: date) == wholeSeconds
+    // Only the fixed-width ASCII calendar fields become integers. Fractions remain opaque.
+    let fields = value.prefix(19).split { $0 == "-" || $0 == "T" || $0 == ":" }
+      .compactMap { Int($0) }
+    guard fields.count == 6 else { return false }
+    let year = fields[0]
+    let month = fields[1]
+    let day = fields[2]
+    guard
+      (1...9999).contains(year) && (1...12).contains(month)
+        && (0...23).contains(fields[3]) && (0...59).contains(fields[4])
+        && (0...59).contains(fields[5])
+    else { return false }
+    // Date formatters can use a historical Julian/Gregorian cutover; the wire contract does not.
+    let leapYear = year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400))
+    let monthLengths = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    return (1...monthLengths[month - 1]).contains(day)
   }
 }
