@@ -18,7 +18,7 @@
 - [x] DEV-01b: 소형 패널·메뉴 구현·AppKit 자동 검사 — 전면 앱 유지·표시·숨김·위치 복구 확인
 - [ ] DEV-01c: 실제 메뉴 클릭·드래그·전체 화면·모니터 제거·VoiceOver 수동 검증
 - [ ] DEV-02: IDEA 자체 JUnit 6개 시나리오·정확한 실행 결과 복귀 — PR #7 develop 병합·독립 리뷰/CI 통과, 실제 GUI 검증 대기
-- [ ] DEV-03: 인증된 로컬 연결·토큰 폐기·재연결 — #6 브리지의 health/auth/Keychain/discovery 첫 단위 구현 중, SwiftNIO 후보 검증·세션/이벤트/앱 통합 대기
+- [ ] DEV-03: 인증된 로컬 연결·토큰 폐기·재연결 — #6/PR #11 첫 단위 develop 병합, 로컬·원격 53개 테스트 통과. #14 세션 API·#15 플러그인 클라이언트 구현 중, 앱/IDE 통합 대기
 - [ ] CHECK-M0: 지원 OS/IDE/JDK·라이브러리·API 제약과 ADR 갱신
 
 DEV-01a/b 증거는 [첫 패널 검증 기록](../docs/verification/m0-panel.md)에 있다. [PR #4](https://github.com/H1pal/Sidekick/pull/4)는 develop에 병합됐지만 DEV-01 전체는 DEV-01c 이후 완료한다. 2026-10-22 worktree·검사·리뷰 현황은 [최신 실행 기록](execution-log.md)을 따른다.
@@ -27,7 +27,7 @@ DEV-01b는 DEV-01a에 의존한다. DEV-03 통합은 DEV-01/02 결과를 사용�
 
 ## M1 핵심 흐름
 
-- [ ] DEV-04: OpenAPI·fixture·상태·저장·스냅샷 — PR #5 develop 병합(Core 35개+AppKit 3개·리뷰 수정 재검증), 저장·스냅샷·양쪽 통합 계약 검사 대기
+- [ ] DEV-04: OpenAPI·fixture·상태·저장·스냅샷 — PR #5 병합, #12 Gregorian 수정 PR #17과 #8 Kotlin 계약 PR #13 develop 병합, 통합 Swift 57개·Kotlin 47개/Verifier·최신 CI·독립 리뷰 통과. 저장·스냅샷/양쪽 통합은 후속
 - [ ] DEV-05: 프로젝트 선택·이벤트·결과 명령 — 실제 JUnit→앱→해당 결과 탭 E2E
 - [ ] DEV-06: 캐릭터 4개 표현·보조 배지·결과 카드 — 동시 실행과 미확정 표현 검사
 - [ ] CHECK-M1: 핵심 흐름 E2E, 프로젝트/실행 혼합 0건
@@ -52,4 +52,4 @@ DEV-07은 DEV-04, DEV-08은 DEV-06, DEV-09는 DEV-04~08 결과에 의존한다.
 
 DEV-10은 CHECK-M2, DEV-11은 인증서·계정·최종 ID와 DEV-10, DEV-12는 DEV-11에 의존한다.
 
-현재 배포 대상은 사용자 지정 비공개 저장소 [H1pal/Sidekick](https://github.com/H1pal/Sidekick)이다. H1pal 인증과 기존 저장소·기본 브랜치 `main` 확인 완료. 원격 develop에는 PR #4/#5/#7을 병합했다. 원본 폴더는 origin 미설정·`codex/m0-panel` snapshot으로 보존하며 아직 동기화하지 않았다. main 출시·릴리스 게시는 미완료다. Apple 준비와 이름·기본 캐릭터 질문은 [실행 기록](execution-log.md)에서 추적한다.
+현재 배포 대상은 사용자 지정 비공개 저장소 [H1pal/Sidekick](https://github.com/H1pal/Sidekick)이다. H1pal 인증과 기존 저장소·기본 브랜치 `main` 확인 완료. 원격 develop에는 PR #4/#5/#7/#10/#11/#17/#13을 병합했다. 원본은 소스·Git·기존 refs를 보존하고 develop `debdbe3`까지 ff-only 동기화했으며 실제 루트 Swift 57개·플러그인 47개·개발용 패키지·서명 검증이 통과했다. main 출시·릴리스 게시는 미완료다. Apple 준비와 이름·기본 캐릭터 질문은 [실행 기록](execution-log.md)에서 추적한다.

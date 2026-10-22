@@ -140,3 +140,39 @@ HTTP 서버 후보 FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했다. `re
 원본 파일과 refs를 변경하기 전에 프로젝트 내부 `.sidekick-backups/recovery-20261022T102326Z`에 새 보존본을 만들었다. source 63개 항목과 전체 `.git` 625개 항목의 SHA256·파일 권한·symlink를 복제 후 원본과 다시 대조해 일치했다. 백업 상위·디렉터리 권한은 0700이며 소스 manifest SHA256은 `2967f5a0bca34ebe3bf6032f82283e60192e5888b2f2bac3b1fd9afb38f58929`다. `.agents`와 생성 캐시는 원위치에 보존하고 `.env` 파일을 복사하지 않았다. 검증 후 `.git/info/exclude`에 `/.worktrees/`와 `/.sidekick-backups/`만 로컬 등록했다. 원본의 브랜치·소스 변경은 하지 않았다.
 
 원격에서 `.worktrees/integration`을 복구하고 develop `78d97de`를 확인했다. `.worktrees/docs`는 기존 `feature/#9-workflow-docs-sync`의 PR #10 head, `.worktrees/bridge`와 `.worktrees/plugin-contract`는 같은 실제 이슈 #6/#8의 기존 이름을 사용한 develop 기반 clean 작업 트리다. 새 이슈를 중복 생성하지 않았다. 문서 리뷰에서 누락된 기존 CI 운영 설명과 2026-10-21 초기 통합 기록을 원문으로 복원했다. 원본을 최신 코드로 동기화하거나 M0·서명·공증·실제 배포를 완료한 것은 아니다.
+
+
+## 2026-10-22 / 반복 05 / 영구 복구 검증과 브리지 병합
+
+이 단락은 이전 임시 작업 공간의 결과를 대체할 새 실행 근거다. 앞선 실행 기록은 당시 이력으로 유지한다. `.worktrees/bridge`의 미게시 소스는 이전 에이전트 rollout에 남은 허용 파일의 heredoc·patch 텍스트를 데이터로 읽어 복구했다. 과거 쉘 명령을 통째로 재실행하지 않았고 의존성·원문 라이선스를 새로 대조했다.
+
+| 작업 | 확인한 근거 | 현재 판정 |
+| --- | --- | --- |
+| #9 문서·역할 운영 | [PR #10](https://github.com/H1pal/Sidekick/pull/10), head `13e5002`의 push/PR/ready-for-review CI 9개 통과·독립 리뷰 | develop `a8e9c1469783649cab74d979eea0e0391053d2d3` 병합. 기존 CI 운영 설명과 초기 통합 실행 기록 보존 |
+| #6 브리지 복구 | 로컬 Core 35+AppKit 3+Bridge 15=53개, 린트·빌드·ad-hoc 패키지 성공. 원격 Swift 6.1.2/macOS 15의 실제 53개 통과 로그 확인 | [PR #11](https://github.com/H1pal/Sidekick/pull/11), head `ce4bd8f`, develop merge `78be765c1972e87c2617f04969d78dacb7f014d4`. health·인증·Keychain·discovery 라이브러리 첫 단위 |
+| #8 Kotlin wire 계약 | 공통 fixture 7개 직접 소비, 기존 25+계약 22=47개 테스트(실패/오류/skip 0), Plugin Verifier Compatible(IU-262.10315.125), 공식 SDK 모드 47개 통과 | [PR #13](https://github.com/H1pal/Sidekick/pull/13) head `89c91ae`, 원격 CI 대기. 실제 관찰→wire·네트워크·UI는 후속 |
+| #12 Gregorian 날짜 수정 | 기존 Foundation 기반 구현의 RED 4개 테스트·14개 issue 재현 후 GREEN. 신규 4개 테스트에 78개 매개변수 사례, Core 39+AppKit 3=42개 후 최신 develop의 Bridge 15개를 포함한 57개 로컬 통과 | 실제 [이슈 #12](https://github.com/H1pal/Sidekick/issues/12), `fix/#12-gregorian-timestamp-validation`, [PR #17](https://github.com/H1pal/Sidekick/pull/17) head `31391db`. 원격 CI·병합 대기 |
+
+#12는 UTC Z·AD 0001~9999의 proleptic Gregorian 달력을 양쪽에서 사용하고 분수초를 변환 없이 원문 보존한다. `1582-10-10`을 허용하고 `1500-02-29`를 거절한다. OpenAPI 스키마 15개·fixture 7개와 Timestamp 유효 13개/무효 26개를 검증했다. 날짜 정합성 수정은 서버 세션/API 구현을 뜻하지 않는다.
+
+새 로컬 검증 증거는 다음 영구 경로에 둔다. 문서 담당은 로그·메타데이터를 읽었으며 제품 테스트를 재실행하지 않았다.
+
+- 브리지: `.worktrees/bridge/build/proofs/recovery.md`, `check.log`, `package.log`, `source-manifest.json`; manifest SHA256 `4427d7db02ffd5ebf48765ed33fb8a06e49a60effe95dd2d7193f0d8311b3e52`
+- 원격 브리지 CI: `.sidekick-backups/recovery-20261022T102326Z/pr11-macos-ci.log`
+- Kotlin: `.worktrees/plugin-contract/build/proofs/contract-verification.json`과 RED/GREEN·최종 로컬·공식 SDK 로그
+- 날짜 수정: `.worktrees/timestamp/build/proofs/timestamp-red.log`, `timestamp-green.log`, `check.log`, `schema.log`
+
+원본 `/Users/gmlvkf282/Desktop/Sidekick`은 영구 백업의 source 63개 SHA/mode/symlink와 전체 Git을 보존·재대조한 뒤 develop `78be765`로 동기화했다. 충돌하는 untracked 39개는 `moved-source`로 이동하고, dirty tracked 8개를 포함한 47개는 `pre-sync-source`에도 이중 보존했다. 기존 `main=21d8d7b`, `codex/m0-panel=bb0edb9` refs와 MIT LICENSE·PRIVATE 설정을 유지했다. 캐시·`.agents`·`.env`·기타 파일은 동기화 대상으로 삼지 않았다.
+
+루트에서 새로 `./scripts/check.sh`(Core 35+AppKit 3+Bridge 15=53개), `./scripts/check-plugin.sh`(25개), `./scripts/package-dev.sh`와 ad-hoc codesign 검증이 모두 성공했고 Git 상태가 clean임을 확인했다. 이는 #12/#8 추가 통합 전 develop 기준이며 후속 57개/47개 결과와 구분한다. 근거는 `.sidekick-backups/recovery-20261022T102326Z/root-sync-verification.md`, `root-sync-result.json`, `root-sync-source-review.json`, `root-check.log`, `root-plugin.log`, `root-package.log`다.
+
+다음 실제 작업은 [#14 세션·이벤트 API](https://github.com/H1pal/Sidekick/issues/14), [#15 IDEA 브리지 클라이언트](https://github.com/H1pal/Sidekick/issues/15) 준비다. #16 문서 작업은 위 복구·검증·병합 상태를 반영한다. 앱의 서버 시작·토큰 복사 UI·명령, SQLite 저장, 실제 JUnit GUI 6개·결과 복귀·성능·수동 하드웨어 검증·정식 서명/공증·실제 배포는 완료되지 않았다. Q-02 Apple 배포 준비·Q-03 이름/자산·Q-04 Notion 연결 질문은 기존 답변 대기이며 추가 답변을 추정하지 않는다.
+
+
+## 2026-10-22 / 반복 06 / 날짜·wire 계약 최종 통합
+
+앞선 반복 05의 CI 대기 표는 당시 상태로 보존한다. #12 PR #17은 최신 head `31391db`의 push/PR/ready CI·독립 리뷰 후 develop `5c6a46e898739456001bf4843e4b5768e174beb3`로 먼저 병합했다. #8 PR #13은 이 develop을 일반 merge한 head `2757f72`에서 Swift 57개·Kotlin 47개(실패/오류/skip 0)·Verifier를 확인했고 최신 push/PR/ready CI와 독립 리뷰 후 `debdbe32a52eedeabaa9f7b7398a9f550a013af2`로 병합했다. 동결된 Kotlin 7개 source SHA는 통합 후에도 동일하다.
+
+원본 루트도 `debdbe3`까지 ff-only 동기화했다. 실제 루트에서 `./scripts/check.sh`(Core39+AppKit3+Bridge15=57), `./scripts/check-plugin.sh`(47), `./scripts/package-dev.sh`, `codesign --verify --deep --strict`가 모두 성공했다. Git 상태 clean, 기존 `main=21d8d7b`/`codex/m0-panel=bb0edb9` refs와 MIT LICENSE는 유지했다. 초기 영구 backup/source63·전체Git625·moved-source39·pre-sync-source47은 보존한다. 최종 근거는 `.sidekick-backups/recovery-20261022T102326Z/root-post-integration-verification.md`, `root-post-integration-result.json`, `root-final-check.log`, `root-integrated-plugin.log`, `root-final-package.log`다. 원격 Swift 57개 로그는 같은 백업의 `pr17-macos-ci.log`와 `pr13-macos-ci.log`에 있다.
+
+#14 세션 API와 #15 IDEA 클라이언트는 별도 영구 worktree에서 구현 중이다. #15는 #14 공통 OpenAPI/health·session fixture의 develop 통합 뒤 최종 소비자 검증을 수행한다. 후속 실제 이슈 #18 앱 연결·프로젝트 상태와 #19 IDEA JUnit 전송 coordinator를 구체적인 범위로 등록했으며, 아직 구현 worktree를 만들거나 완료로 표시하지 않았다. 앱/IDE 실제 연결·명령·저장·수동 검증·서명/공증·실제 배포와 기존 사용자 질문은 여전히 후속이다.
