@@ -448,3 +448,91 @@ func nonASCIIFractionDigitsAreRejectedInSnapshots(_ startedAt: Bool) throws {
   }
   #expect(state.runs.isEmpty)
 }
+
+private let gregorianTimestamps = [
+  "0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z", "1582-10-04T00:00:00Z",
+  "1582-10-10T12:34:56Z", "1582-10-15T00:00:00Z", "1500-02-28T00:00:00Z",
+  "1600-02-29T00:00:00Z", "1900-02-28T00:00:00Z", "2000-02-29T00:00:00Z",
+  "2024-02-29T00:00:00Z", "2026-10-18T03:10:00.0Z",
+  "1582-10-10T12:34:56.123456789Z",
+  "9999-12-31T23:59:59." + String(repeating: "0123456789", count: 30) + "Z",
+]
+
+private let invalidGregorianTimestamps = [
+  "0000-01-01T00:00:00Z", "10000-01-01T00:00:00Z", "001-01-01T00:00:00Z",
+  "1500-02-29T00:00:00Z", "1900-02-29T00:00:00Z", "2026-02-29T00:00:00Z",
+  "2026-04-31T00:00:00Z", "2026-00-01T00:00:00Z", "2026-13-01T00:00:00Z",
+  "2026-01-00T00:00:00Z", "2026-01-32T00:00:00Z", "2026-01-01T24:00:00Z",
+  "2026-01-01T00:60:00Z", "2026-01-01T00:00:60Z", "2026-01-01T00:00:00.Z",
+  "2026-01-01T00:00:00.1.2Z", "2026-01-01T00:00:00.\u{0661}Z",
+  "\u{0662}026-01-01T00:00:00Z", "2026-01-01T00:00:00Z\n",
+  "2026-01-01T00:00:00Z\r\n", "\n2026-01-01T00:00:00Z",
+  "2026-01-01T00:00:00.123Z\n", "2026-01-01T00:00:00+00:00",
+  "2026-01-01T00:00:00z", "2026-01-01t00:00:00Z", "2026-1-01T00:00:00Z",
+]
+
+@Test(arguments: gregorianTimestamps)
+func prolepticGregorianEventTimestampsAreAcceptedAndPreserved(_ value: String) throws {
+  var state = try reducer()
+  var batch: RunEventBatch = try fixture("events-cancelled")
+  batch.events[0].occurredAt = value
+  batch.events[0].data = .started(RunStartedData(displayName: "Tests", startedAt: value))
+  batch.events[1].occurredAt = value
+  batch.events[1].data = .finished(
+    RunFinishedData(status: .cancelled, finishedAt: value, counts: nil, reason: .userCancel))
+  #expect(try apply(batch.events, to: &state).acceptedEventIDs == batch.events.map(\.eventID))
+  #expect(state.runs[runID]?.startedAt == value)
+  #expect(state.runs[runID]?.finishedAt == value)
+  #expect(try apply(batch.events, to: &state).duplicateEventIDs == batch.events.map(\.eventID))
+}
+
+@Test(arguments: gregorianTimestamps)
+func prolepticGregorianSnapshotTimestampsAreAcceptedAndPreserved(_ value: String) throws {
+  var state = try reducer()
+  var entry = snapshotEntry(status: .cancelled, sequence: 2)
+  entry.startedAt = value
+  entry.finishedAt = value
+  let snapshot = RunSnapshot(
+    snapshotID: UUID(), projects: Array(state.projects.values), runs: [entry])
+  #expect(
+    try state.apply(snapshot, sessionID: sessionID, connectorID: connectorID).acceptedRunIDs == [
+      runID
+    ])
+  #expect(state.runs[runID]?.startedAt == value)
+  #expect(state.runs[runID]?.finishedAt == value)
+}
+
+@Test(arguments: invalidGregorianTimestamps)
+func invalidGregorianEventTimestampsAreRejectedAtomically(_ value: String) throws {
+  for field in ["occurred_at", "started_at", "finished_at"] {
+    var state = try reducer()
+    var batch: RunEventBatch = try fixture("events-cancelled")
+    var index = 0
+    switch field {
+    case "occurred_at": batch.events[0].occurredAt = value
+    case "started_at":
+      batch.events[0].data = .started(RunStartedData(displayName: "Tests", startedAt: value))
+    default:
+      index = 1
+      batch.events[1].data = .finished(
+        RunFinishedData(status: .cancelled, finishedAt: value, counts: nil, reason: .userCancel))
+    }
+    expectError(.validationFailed, index: index) { _ = try apply(batch.events, to: &state) }
+    #expect(state.runs.isEmpty)
+  }
+}
+
+@Test(arguments: invalidGregorianTimestamps)
+func invalidGregorianSnapshotTimestampsAreRejectedAtomically(_ value: String) throws {
+  for startedAt in [true, false] {
+    var state = try reducer()
+    var entry = snapshotEntry(status: .cancelled, sequence: 2)
+    if startedAt { entry.startedAt = value } else { entry.finishedAt = value }
+    let snapshot = RunSnapshot(
+      snapshotID: UUID(), projects: Array(state.projects.values), runs: [entry])
+    expectError(.validationFailed) {
+      _ = try state.apply(snapshot, sessionID: sessionID, connectorID: connectorID)
+    }
+    #expect(state.runs.isEmpty)
+  }
+}

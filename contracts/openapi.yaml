@@ -93,9 +93,13 @@ components:
     Timestamp:
       type: string
       format: date-time
-      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$
-      description: UTC Z; whole or fractional seconds. Receivers preserve the supplied
-        value.
+      pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]+)?Z(?![\s\S])
+      description: UTC Z only, with a four-digit ASCII year from 0001 through 9999
+        in the proleptic Gregorian calendar. Hours are 00-23; minutes and seconds
+        are 00-59 (no leap seconds). Runtime validators additionally check each
+        month's day range using the Gregorian leap-year rule. An optional fraction
+        contains one or more ASCII digits with no precision limit; receivers
+        preserve the complete supplied value without rounding or normalization.
     DisplayName:
       type: string
       minLength: 1
