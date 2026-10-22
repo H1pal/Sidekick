@@ -35,4 +35,5 @@ intellijPlatform {
         ideaVersion { sinceBuild = "262.10315.125"; untilBuild = "262.*" }
     }
 }
+sourceSets.test { resources.srcDir("../../contracts/fixtures") }
 tasks.test { useJUnit() }
