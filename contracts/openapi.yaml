@@ -1,12 +1,16 @@
 openapi: 3.1.0
 info:
-  title: Sidekick state contract slice
+  title: Sidekick local bridge contract
   version: 1.0.0-draft
-  description: Protocol major 1. Draft data contracts for the in-memory reducer only.
-    HTTP transport, session registration, authentication, heartbeat, commands and
-    persistence are not implemented by this slice. Unknown optional properties are
-    ignored. UUIDs compare by UUID value, independent of hexadecimal case. Deduplication
-    compares decoded known fields. The caller must serialize session mutations.
+  description: Protocol major 1. Library-level authenticated loopback health, session
+    registration, heartbeat, snapshot and ordered event APIs. Application startup/UI,
+    commands and persistence are subsequent work. Every endpoint requires a bearer
+    token, exact loopback Host and no Origin; browser preflight is rejected. Body
+    routes require UTF-8 application/json, with at most 65536 bytes. Unknown optional
+    properties are ignored. UUIDs compare by value independent of hexadecimal case.
+    Deduplication compares decoded known fields without Unicode normalization.
+    Errors use the ErrorResponse envelope and never echo raw request data. Session
+    and ownership mutations are serialized atomically by the server.
 servers:
 - url: http://127.0.0.1:{port}/v1
   variables:
@@ -16,13 +20,120 @@ servers:
 security:
 - BearerToken: []
 paths:
+  /health:
+    get:
+      description: Authenticated local bridge health. This is not a session heartbeat.
+      responses:
+        '200':
+          description: Current server instance and protocol version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '500':
+          $ref: '#/components/responses/HTTP500'
+  /sessions:
+    post:
+      description: Create a new session and supersede the connector's previous active session, even for
+        the same client_instance_id. Idempotency is scoped to connector plus key and compares encoded
+        known fields, preserving UTF-8 spelling; unknown optional properties are ignored. A matching retry
+        returns the original active session with 200, an expired matching retry returns 410, and changed
+        known fields return 409. A different protocol_version returns PROTOCOL_MISMATCH.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: ^[\x21-\x7e]{1,120}(?![\s\S])
+        description: Exactly one visible ASCII header value; clients use a UUID and reuse it for retries.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionRegistrationRequest'
+      responses:
+        '201':
+          description: Created a new session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionRegistrationResponse'
+        '200':
+          description: Original active session returned for an identical retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '410':
+          $ref: '#/components/responses/HTTP410'
+        '413':
+          $ref: '#/components/responses/HTTP413'
+        '415':
+          $ref: '#/components/responses/HTTP415'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '500':
+          $ref: '#/components/responses/HTTP500'
+  /sessions/{session_id}/heartbeat:
+    post:
+      description: Empty request body only. Refresh the server monotonic last-heartbeat clock. Elapsed
+        time >=45 seconds marks the session stale/offline without expiring it or changing run results;
+        a heartbeat makes the same session healthy again. Events and snapshots do not substitute for a
+        heartbeat.
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/UUID'
+      responses:
+        '204':
+          description: Heartbeat accepted. No response body, Content-Type, Content-Length or Transfer-Encoding.
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '410':
+          $ref: '#/components/responses/HTTP410'
+        '413':
+          $ref: '#/components/responses/HTTP413'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '500':
+          $ref: '#/components/responses/HTTP500'
   /sessions/{session_id}/events:
     post:
-      description: Ordered atomic batch. Start sequence is 1; finish normally 2. Duplicate
-        event ID and same known fields return duplicate; changed fields conflict.
-        Lower sequence is ignored. Same sequence with another event ID conflicts.
-        Gaps and missing starts require a snapshot. Terminal runs cannot return to
-        running.
+      description: Ordered atomic batch. Start sequence is 1; finish normally 2. Duplicate event ID and
+        same known fields return duplicate; changed fields conflict. Lower sequence is ignored. Same sequence
+        with another event ID conflicts. Gaps and missing starts require a snapshot. Terminal runs cannot
+        return to running. Each session is connector-owned; cross-connector session or global project/run
+        access is forbidden. Reusing an earlier session's run before snapshot migration requires resynchronization.
+        All batch mutations and global ownership claims commit atomically. Accepted finish notifications
+        follow server acceptance order, never client wall clocks.
       parameters:
       - name: session_id
         in: path
@@ -43,19 +154,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/RunEventReceipt'
         '403':
-          description: Session, connector or project ownership denied
+          $ref: '#/components/responses/HTTP403'
         '409':
-          description: ID/sequence conflict or RESYNC_REQUIRED
+          $ref: '#/components/responses/HTTP409'
         '422':
-          description: Invalid event or snapshot fields; no partial state change
+          $ref: '#/components/responses/HTTP422'
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '410':
+          $ref: '#/components/responses/HTTP410'
+        '413':
+          $ref: '#/components/responses/HTTP413'
+        '415':
+          $ref: '#/components/responses/HTTP415'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '500':
+          $ref: '#/components/responses/HTTP500'
   /sessions/{session_id}/snapshot:
     put:
-      description: Complete serialized snapshot. Same ID and body returns the original
-        receipt without reapplying. Changed body conflicts. Only strictly newer sequences
-        replace known runs. Missing running runs become interrupted locally; omitted
-        projects become offline while history is retained. Project/run IDs must be
-        unique; each run belongs to a listed project. A new app session uses a new
-        reducer.
+      description: Complete serialized snapshot. Same ID and body returns the original receipt without
+        reapplying. Changed body conflicts. Only strictly newer sequences replace known runs. Missing
+        running runs become interrupted locally; omitted projects become offline while history is retained.
+        Project/run IDs must be unique; each run belongs to a listed project. A new app session uses a
+        new reducer. Global project ownership belongs to the connector. Run ownership keeps connector
+        and project invariant; a new session can migrate the same connector's prior runs only through
+        an authoritative snapshot. Expired-session requests remain rejected. Snapshot acceptance restores
+        state without replaying result notifications.
       parameters:
       - name: session_id
         in: path
@@ -76,26 +203,213 @@ paths:
               schema:
                 $ref: '#/components/schemas/RunSnapshotReceipt'
         '403':
-          description: Session, connector or project ownership denied
+          $ref: '#/components/responses/HTTP403'
         '409':
-          description: ID/sequence conflict or RESYNC_REQUIRED
+          $ref: '#/components/responses/HTTP409'
         '422':
-          description: Invalid event or snapshot fields; no partial state change
+          $ref: '#/components/responses/HTTP422'
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '410':
+          $ref: '#/components/responses/HTTP410'
+        '413':
+          $ref: '#/components/responses/HTTP413'
+        '415':
+          $ref: '#/components/responses/HTTP415'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '500':
+          $ref: '#/components/responses/HTTP500'
 components:
+  responses:
+    HTTP400:
+      description: INVALID_JSON or INVALID_REQUEST; no raw input or internal error text is returned.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP401:
+      description: UNAUTHORIZED; missing, invalid or revoked bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer
+    HTTP403:
+      description: FORBIDDEN Host/Origin/browser request or OWNERSHIP_DENIED for connector/project/run.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP404:
+      description: NOT_FOUND; the requested route is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP409:
+      description: IDEMPOTENCY_CONFLICT, PROTOCOL_MISMATCH, event/snapshot/sequence conflict or RESYNC_REQUIRED.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP410:
+      description: SESSION_EXPIRED; unknown, superseded or previous server-instance session.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP413:
+      description: BODY_TOO_LARGE; requests above 65536 bytes are rejected and the channel is closed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP415:
+      description: UNSUPPORTED_MEDIA_TYPE; body routes require one application/json Content-Type with optional
+        UTF-8 charset.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP422:
+      description: SCHEMA_VIOLATION or VALIDATION_FAILED; no partial mutation. Event failures include details.event_index
+        when available.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    HTTP429:
+      description: RATE_LIMITED; token bucket refills at 20 requests/second with burst 40.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: string
+            const: '1'
+    HTTP500:
+      description: INTERNAL_ERROR; no internal paths or credentials are returned.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
   securitySchemes:
     BearerToken:
       type: http
       scheme: bearer
   schemas:
+    Health:
+      type: object
+      properties:
+        protocol_version:
+          type: integer
+          const: 1
+        server_instance_id:
+          $ref: '#/components/schemas/UUID'
+        app_version:
+          type: string
+      required:
+      - protocol_version
+      - server_instance_id
+      - app_version
+    SessionRegistrationRequest:
+      type: object
+      properties:
+        client_instance_id:
+          $ref: '#/components/schemas/UUID'
+        plugin_version:
+          $ref: '#/components/schemas/DisplayName'
+        ide_build:
+          $ref: '#/components/schemas/DisplayName'
+        protocol_version:
+          type: integer
+          description: Supported value is 1; other integer versions produce 409 PROTOCOL_MISMATCH.
+        capabilities:
+          type: array
+          maxItems: 2
+          uniqueItems: true
+          items:
+            type: string
+            enum:
+            - junit_status
+            - open_run_result
+      required:
+      - client_instance_id
+      - plugin_version
+      - ide_build
+      - protocol_version
+      - capabilities
+    SessionRegistrationResponse:
+      type: object
+      properties:
+        session_id:
+          $ref: '#/components/schemas/UUID'
+        connector_id:
+          $ref: '#/components/schemas/UUID'
+        server_instance_id:
+          $ref: '#/components/schemas/UUID'
+        heartbeat_interval_seconds:
+          type: integer
+          const: 15
+        stale_after_seconds:
+          type: integer
+          const: 45
+      required:
+      - session_id
+      - connector_id
+      - server_instance_id
+      - heartbeat_interval_seconds
+      - stale_after_seconds
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            request_id:
+              $ref: '#/components/schemas/UUID'
+            details:
+              type: object
+              properties:
+                event_index:
+                  type: integer
+                  minimum: 0
+              required:
+              - event_index
+          required:
+          - code
+          - message
+          - request_id
+      required:
+      - error
     UUID:
       type: string
       format: uuid
     Timestamp:
       type: string
       format: date-time
-      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$
-      description: UTC Z; whole or fractional seconds. Receivers preserve the supplied
-        value.
+      pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]+)?Z(?![\s\S])
+      description: UTC Z only, with a four-digit ASCII year from 0001 through 9999
+        in the proleptic Gregorian calendar. Hours are 00-23; minutes and seconds
+        are 00-59 (no leap seconds). Runtime validators additionally check each
+        month's day range using the Gregorian leap-year rule. An optional fraction
+        contains one or more ASCII digits with no precision limit; receivers
+        preserve the complete supplied value without rounding or normalization.
     DisplayName:
       type: string
       minLength: 1
