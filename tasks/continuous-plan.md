@@ -37,7 +37,8 @@ RUN-05의 수동 검증과 계정 준비처럼 독립적인 작업은 필요한 
 | --- | --- | --- |
 | dev_worker | 플러그인·JUnit 샘플·검사 스크립트 | PR #7 병합. 실제 GUI 6개·결과 복귀 검증 인계 |
 | 상태 작업 담당(dev_worker_state) | Swift Core 모델/환원기·fixture·OpenAPI | PR #5 병합. 저장·스냅샷·통합 계약 검증은 후속 |
-| 브리지 담당 | `/private/tmp/sidekick-bridge`, `feature/#6-authenticated-loopback-bridge` | #6 health/auth/Keychain/discovery 첫 단위와 서버 후보 검증 중 |
+| 브리지 담당 | `.worktrees/bridge`, `feature/#6-authenticated-loopback-bridge` | #6 미게시 소스 복구·새 검증 진행. 이전 로컬 13개 통과는 당시 기록 |
+| 계약 담당 | `.worktrees/plugin-contract`, `feature/#8-plugin-wire-contract` | #8 Kotlin codec·공통 fixture 소비자 검사 재개 |
 | docs_worker | `README.md`, `docs/**`, `tasks/**` | 확인된 상태·이 실행 계획·증거·질문 기록 |
 | git_manager | 배정된 체크아웃의 Git·PR·리뷰·병합 | #9 문서 worktree에서 원본 백업 검증·문서 PR 준비. 원본 동기화는 후속 명시 배정 |
 
@@ -49,7 +50,7 @@ RUN-05의 수동 검증과 계정 준비처럼 독립적인 작업은 필요한 
 
 Apple Development 인증서는 1개 확인했지만 Developer ID Application 인증서는 없다. 배포용 Developer ID·공증 준비와 Sidekick 이름·자작 기본 캐릭터에 대한 답변은 [질문 기록](execution-log.md)에 대기 상태로 둔다. 원격 `main`의 기존 MIT 라이선스는 보존한다. 로컬 구현은 계속 진행한다.
 
-RUN-03의 최초 후보 FlyingFox 0.27.1은 TCP 검사에서 탈락했다. 현재 [SwiftNIO 2.104.0 후보](../docs/adr/001-local-http-server.md)의 로컬 초기 검사 3개에 이어 브리지 로컬 테스트 13개 통과를 확인했고, swift-collections 1.2.1을 CI Swift 6.1.2 호환 조건에 맞춰 고정한 상태로 검증 중이다. 전체 TCP 경계·인증·본문 제한·종료/재시작·CI 검증 후 확정한다. 원본 `/Users/gmlvkf282/Desktop/Sidekick`은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 worktree 검증 결과와 아직 동기화하지 않았다.
+RUN-03의 최초 후보 FlyingFox 0.27.1은 TCP 검사에서 탈락했다. 현재 [SwiftNIO 2.104.0 후보](../docs/adr/001-local-http-server.md)의 이전 로컬 초기 검사 3개·브리지 테스트 13개 통과는 당시 기록이며 미게시 소스 복구 후 새로 검증 중이다. swift-collections 1.2.1을 CI Swift 6.1.2 호환 조건에 맞춰 고정한 상태로 검증 중이다. 전체 TCP 경계·인증·본문 제한·종료/재시작·CI 검증 후 확정한다. 원본 `/Users/gmlvkf282/Desktop/Sidekick`은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 worktree 검증 결과와 아직 동기화하지 않았다.
 
 ## 종료 판정
 

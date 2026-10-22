@@ -40,7 +40,7 @@ M0의 기술 선택은 향후 최종 UI를 고정하는 결정이 아니다. 공
 
 ## 연속 실행과 배포 준비
 
-PR #4에 이어 계약·상태 기반 PR #5(`70b9901`, Core 35개+AppKit 3개)와 플러그인 PR #7(`78d97de`)이 develop에 병합됐다. PR #7 head `a7b8928`의 push/PR CI는 plugin·macOS·branch policy 총 6개가 SUCCESS였으며 독립 리뷰도 통과했다. #6은 `/private/tmp/sidekick-bridge`에서 SwiftNIO 2.104.0 후보의 health·인증·Keychain·discovery 첫 구현 단위를 개발 중이며 로컬 테스트 13개가 통과했다. #8 Kotlin wire 계약도 별도 worktree에서 공통 fixture 소비자 검증에 착수했다. 세션·이벤트·앱 통합은 미구현이며 라이브러리 확정·전체 통합 검증은 남아 있다. 원본은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 결과를 아직 동기화하지 않았다. 기존 자동 검사와 Verifier·플러그인 로딩 증거를 실제 JUnit GUI 6개·결과 복귀 검증 완료로 해석하지 않는다. [연속 실행 계획](../tasks/continuous-plan.md)과 [실행 기록](../tasks/execution-log.md)을 따른다.
+PR #4에 이어 계약·상태 기반 PR #5(`70b9901`, Core 35개+AppKit 3개)와 플러그인 PR #7(`78d97de`)이 develop에 병합됐다. PR #7 head `a7b8928`의 push/PR CI는 plugin·macOS·branch policy 총 6개가 SUCCESS였으며 독립 리뷰도 통과했다. #6은 `.worktrees/bridge`에서 SwiftNIO 2.104.0 후보의 health·인증·Keychain·discovery 미게시 소스를 복구해 새로 검증 중이다. 이전 로컬 테스트 13개 통과는 당시 기록이며 현재 복구본의 검증 증거로 사용하지 않는다. #8 Kotlin wire 계약도 별도 worktree에서 공통 fixture 소비자 검증에 착수했다. 세션·이벤트·앱 통합은 미구현이며 라이브러리 확정·전체 통합 검증은 남아 있다. 원본은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 결과를 아직 동기화하지 않았다. 기존 자동 검사와 Verifier·플러그인 로딩 증거를 실제 JUnit GUI 6개·결과 복귀 검증 완료로 해석하지 않는다. [연속 실행 계획](../tasks/continuous-plan.md)과 [실행 기록](../tasks/execution-log.md)을 따른다.
 
 사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소·기본 브랜치 `main`을 확인했다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정과 원격 main의 기존 LICENSE를 유지한다. develop 통합은 시작했으며 정식 릴리스 게이트·게시 검증은 남아 있다.
 
