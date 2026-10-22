@@ -1,6 +1,6 @@
 # 개발 준비 점검
 
-점검일: 2026-10-21 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
+점검일: 2026-10-21 · 재개 갱신: 2026-10-22 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
 
 ## 판단
 
@@ -40,16 +40,16 @@ M0의 기술 선택은 향후 최종 UI를 고정하는 결정이 아니다. 공
 
 ## 연속 실행과 배포 준비
 
-DEV-02의 IDEA 플러그인·JUnit 재현 프로젝트와 DEV-03에 필요한 계약·상태 처리 기반 개발을 진행 중이다. 완료 증거는 담당자의 결과를 받은 뒤 반영한다. [연속 실행 계획](../tasks/continuous-plan.md)과 [실행 기록](../tasks/execution-log.md)을 따른다.
+PR #4에 이어 계약·상태 기반 PR #5(`70b9901`, Core 35개+AppKit 3개)와 플러그인 PR #7(`78d97de`)이 develop에 병합됐다. PR #7 head `a7b8928`의 push/PR CI는 plugin·macOS·branch policy 총 6개가 SUCCESS였으며 독립 리뷰도 통과했다. #6은 `.worktrees/bridge`에서 SwiftNIO 2.104.0 후보의 health·인증·Keychain·discovery 미게시 소스를 복구해 새로 검증 중이다. 이전 로컬 테스트 13개 통과는 당시 기록이며 현재 복구본의 검증 증거로 사용하지 않는다. #8 Kotlin wire 계약도 별도 worktree에서 공통 fixture 소비자 검증에 착수했다. 세션·이벤트·앱 통합은 미구현이며 라이브러리 확정·전체 통합 검증은 남아 있다. 원본은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하며 결과를 아직 동기화하지 않았다. 기존 자동 검사와 Verifier·플러그인 로딩 증거를 실제 JUnit GUI 6개·결과 복귀 검증 완료로 해석하지 않는다. [연속 실행 계획](../tasks/continuous-plan.md)과 [실행 기록](../tasks/execution-log.md)을 따른다.
 
-사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소·기본 브랜치 `main`을 확인했다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정을 유지하며 원격 연결·릴리스 게시 증거는 아직 별도 작업이다.
+사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소·기본 브랜치 `main`을 확인했다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정과 원격 main의 기존 LICENSE를 유지한다. develop 통합은 시작했으며 정식 릴리스 게이트·게시 검증은 남아 있다.
 
 샌드박스 밖의 `security find-identity` 재검증에서 유효 Apple Development 인증서 1개를 확인했다. Developer ID Application 인증서는 없으며 정식 배포용 Developer ID·공증 준비는 대기 상태다. 초기 0개 결과를 모든 Apple 인증서 부재로 해석하지 않는다. Sidekick 이름·자작 기본 캐릭터 사용 허용도 사용자 답변 대기다. 원격 `main`의 기존 MIT 라이선스는 보존한다. 이 확인과 독립적인 로컬 개발은 계속한다.
 
 ## 이후에 필요한 준비
 
-- DEV-02: IDE 샌드박스, JUnit 재현 프로젝트, 실제 빌드에 맞는 Gradle/JDK·SDK 고정
-- DEV-03: HTTP 서버 후보·라이선스 비교, Keychain/PasswordSafe·토큰·재연결 검증
+- DEV-02: 병합된 플러그인의 실제 JUnit GUI 6개 시나리오·정확한 결과 복귀 검증
+- DEV-03: FlyingFox TCP 검사 탈락 후 SwiftNIO 후보 검증, Keychain/PasswordSafe·토큰·세션/이벤트·재연결 통합
 - M1: 공통 OpenAPI와 fixture, Swift·Kotlin 계약 테스트, 저장 스키마·마이그레이션
 - M2: 최소 지원 OS 테스트 장비, 다중 모니터·전체 화면·VoiceOver·장시간 사용 검증
 - M3: GitHub 저장소/권한, Apple 인증서/공증 계정, 최종 ID·라이선스·게시 위치

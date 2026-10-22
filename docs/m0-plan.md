@@ -1,6 +1,6 @@
 # M0 기술 검증 계획
 
-작성일: 2026-10-18 · 갱신: 2026-10-21 · 상태: DEV-01 첫 구현·자동 검증 완료, 수동 검증 대기. DEV-02와 계약·상태 기반 개발 중
+작성일: 2026-10-18 · 갱신: 2026-10-22 · 상태: DEV-01 자동 검증 완료·수동 대기. DEV-02/계약 기반 develop 병합, 실제 GUI·브리지 통합 대기
 
 출처: [개발 로드맵](https://app.notion.com/p/3fd925cab09c8124a33ed2ff2432382d), [기능 명세](https://app.notion.com/p/3fd925cab09c815ebca6ef6e433d5896), [아키텍처](https://app.notion.com/p/3fd925cab09c812095bbe5bf6b56315f).
 
@@ -32,7 +32,7 @@ DEV-02의 여섯 시나리오는 기존 로드맵의 “6개 상태 시나리오
 
 ## 구조 제안
 
-`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 개발 중이며 검사 결과 대기 상태다. 아래는 현재와 후속 작업의 배치 기준이다. ADR·릴리스 경로는 후속 계획이다.
+`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5로 develop에 병합됐다. 실제 JUnit GUI 검증과 #6 브리지의 세션·이벤트·앱 통합은 남아 있다. 원본 폴더는 미동기화 snapshot이므로 아래 경로가 병합 결과의 최신 상태라고 가정하지 않는다. ADR은 작성되어 있으며 릴리스 경로는 후속 계획이다.
 
 ```text
 apps/macos/             macOS 앱
@@ -44,7 +44,7 @@ docs/adr/              기술 선택과 검증 근거
 scripts/release/       배포 자동화
 ```
 
-기존 아키텍처의 기술 후보는 macOS의 Swift·SwiftUI·AppKit과 IDEA의 Kotlin·IntelliJ Platform SDK다. 로컬 HTTP 서버는 [FlyingFox 0.27.1](adr/001-local-http-server.md)이 임시 후보이며, loopback bind·인증·본문 제한 등 실제 검증 후 선택을 확정한다.
+기존 아키텍처의 기술 후보는 macOS의 Swift·SwiftUI·AppKit과 IDEA의 Kotlin·IntelliJ Platform SDK다. 로컬 HTTP 서버의 최초 후보 FlyingFox 0.27.1은 TCP 검사에서 탈락했다. 현재 [SwiftNIO 2.104.0 후보](adr/001-local-http-server.md)의 로컬 초기 검사 3개에 이어 브리지 로컬 테스트 13개가 통과했으며, 본문 제한·종료·인증·재연결과 CI 검증 후 선택을 확정한다.
 
 ## 현재 검증 결과
 
