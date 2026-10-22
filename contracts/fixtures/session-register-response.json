@@ -1,0 +1,7 @@
+{
+  "session_id": "60000000-0000-4000-8000-000000000001",
+  "connector_id": "70000000-0000-4000-8000-000000000001",
+  "server_instance_id": "90000000-0000-4000-8000-000000000001",
+  "heartbeat_interval_seconds": 15,
+  "stale_after_seconds": 45
+}

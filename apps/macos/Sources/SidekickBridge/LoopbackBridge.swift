@@ -8,6 +8,8 @@ public actor LoopbackBridge {
   private let appVersion: String
   private let discovery: EndpointDiscovery
   private let admission: RequestAdmission
+  private let now: @Sendable () -> TimeInterval
+  private var sessionStore: SessionStore?
   private var channel: Channel?
   private var group: MultiThreadedEventLoopGroup?
   private var endpoint: BridgeEndpoint?
@@ -18,7 +20,9 @@ public actor LoopbackBridge {
   ) {
     self.appVersion = appVersion
     discovery = EndpointDiscovery(directory: discoveryDirectory)
-    admission = RequestAdmission(vault: vault, now: { ProcessInfo.processInfo.systemUptime })
+    let clock: @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    now = clock
+    admission = RequestAdmission(vault: vault, now: clock)
   }
 
   init(
@@ -27,6 +31,7 @@ public actor LoopbackBridge {
   ) {
     self.appVersion = appVersion
     discovery = EndpointDiscovery(directory: discoveryDirectory)
+    self.now = now
     admission = RequestAdmission(vault: vault, now: now)
   }
 
@@ -38,7 +43,8 @@ public actor LoopbackBridge {
     let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
     let instanceID = UUID()
     let admission = self.admission
-    let version = appVersion
+    let store = SessionStore(instanceID: instanceID, appVersion: appVersion, now: now)
+    sessionStore = store
     var bound: Channel?
     do {
       let channel = try await ServerBootstrap(group: group)
@@ -48,7 +54,7 @@ public actor LoopbackBridge {
             withPipeliningAssistance: false, withErrorHandling: false
           ).flatMapThrowing {
             try channel.pipeline.syncOperations.addHandler(
-              BridgeHTTPHandler(admission: admission, instanceID: instanceID, appVersion: version))
+              BridgeHTTPHandler(admission: admission, store: store))
           }
         }
         .bind(host: "127.0.0.1", port: 0).get()
@@ -63,6 +69,7 @@ public actor LoopbackBridge {
       self.endpoint = endpoint
       return endpoint
     } catch {
+      await store.stop()
       try? await bound?.close().get()
       try? await group.shutdownGracefully()
       throw error
@@ -77,6 +84,7 @@ public actor LoopbackBridge {
     self.channel = nil
     self.group = nil
     self.endpoint = nil
+    await sessionStore?.stop()
     try? await channel.close().get()
     try await group.shutdownGracefully()
     try discovery.remove(ifOwnedBy: endpoint.serverInstanceID)
@@ -87,7 +95,13 @@ public actor LoopbackBridge {
     try await admission.createConnection()
   }
   public func revokeConnection(_ connectorID: UUID) async throws {
+    // Block state mutations before awaiting Keychain revocation, including already admitted requests.
+    await sessionStore?.revoke(connectorID)
     try await admission.revokeConnection(connectorID)
+  }
+
+  public func state() async -> BridgeState? {
+    await sessionStore?.state()
   }
 }
 

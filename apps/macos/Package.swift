@@ -19,6 +19,7 @@ let package = Package(
     .target(
       name: "SidekickBridge",
       dependencies: [
+        "SidekickCore",
         .product(name: "NIOHTTP1", package: "swift-nio"),
         .product(name: "NIOPosix", package: "swift-nio"),
         .product(name: "DequeModule", package: "swift-collections"),

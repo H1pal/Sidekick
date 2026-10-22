@@ -8,24 +8,25 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
   typealias OutboundOut = HTTPServerResponsePart
   private static let bodyLimit = 64 * 1024
   private let admission: RequestAdmission
-  private let instanceID: UUID
-  private let appVersion: String
+  private let store: SessionStore
   private var head: HTTPRequestHead?
   private var body = Data()
   private var oversized = false
-  private var authorized = false
+  private var connectorID: UUID?
+  private var authorized: Bool { connectorID != nil }
+  private var routing = false
+  private var route: Task<Void, Never>?
   private var ended = false
   private var responding = false
   private var authentication: Task<Void, Never>?
 
-  init(admission: RequestAdmission, instanceID: UUID, appVersion: String) {
+  init(admission: RequestAdmission, store: SessionStore) {
     self.admission = admission
-    self.instanceID = instanceID
-    self.appVersion = appVersion
+    self.store = store
   }
 
   func channelRead(context: ChannelHandlerContext, data: NIOAny) {
-    guard !responding else { return }
+    guard !responding, !routing else { return }
     switch unwrapInboundIn(data) {
     case .head(let head):
       guard self.head == nil else {
@@ -75,7 +76,7 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
     case .unavailable:
       fail(.internalServerError, "INTERNAL_ERROR", context)
       return
-    case .allowed: break
+    case .allowed(let connectorID): self.connectorID = connectorID
     }
     guard let head else { return }
     let expectedHost = "127.0.0.1:\(context.channel.localAddress?.port ?? 0)"
@@ -92,7 +93,6 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
       fail(.payloadTooLarge, "BODY_TOO_LARGE", context)
       return
     }
-    authorized = true
     if ended {
       finish(context)
     } else {
@@ -104,26 +104,26 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
   }
 
   private func finish(_ context: ChannelHandlerContext) {
-    guard let head else { return }
-    if !body.isEmpty {
-      do { _ = try JSONSerialization.jsonObject(with: body, options: [.fragmentsAllowed]) } catch {
-        fail(.badRequest, "INVALID_JSON", context)
-        return
+    guard let head, let connectorID, !routing else { return }
+    routing = true
+    let request = BridgeAPIRequest(
+      connectorID: connectorID, method: head.method.rawValue, path: head.uri,
+      idempotencyKeys: head.headers["idempotency-key"], contentTypes: head.headers["content-type"],
+      body: body)
+    let bound = NIOLoopBound((self, context), eventLoop: context.eventLoop)
+    let loop = context.eventLoop
+    let store = self.store
+    route = Task {
+      guard !Task.isCancelled else { return }
+      let response = await store.respond(to: request)
+      guard !Task.isCancelled else { return }
+      loop.execute {
+        let (handler, context) = bound.value
+        guard context.channel.isActive, !handler.responding else { return }
+        handler.send(
+          HTTPResponseStatus(statusCode: response.status), data: response.body, context: context)
       }
-      // This slice has no body-bearing endpoints yet; any JSON is a schema violation.
-      fail(.unprocessableEntity, "SCHEMA_VIOLATION", context)
-      return
     }
-    guard head.method == .GET, head.uri == "/v1/health" else {
-      fail(.notFound, "NOT_FOUND", context)
-      return
-    }
-    send(
-      .ok,
-      object: [
-        "protocol_version": 1, "server_instance_id": instanceID.uuidString,
-        "app_version": appVersion,
-      ], context: context)
   }
 
   private func fail(
@@ -139,21 +139,32 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
     _ status: HTTPResponseStatus, object: [String: Any], context: ChannelHandlerContext,
     retryAfter: Bool = false
   ) {
-    guard !responding else { return }
-    responding = true
     let data =
       (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()
-    var headers = HTTPHeaders([
-      ("Content-Type", "application/json"), ("Content-Length", String(data.count)),
-      ("Connection", "close"), ("Cache-Control", "no-store"),
-    ])
+    send(status, data: data, context: context, retryAfter: retryAfter)
+  }
+
+  private func send(
+    _ status: HTTPResponseStatus, data: Data, context: ChannelHandlerContext,
+    retryAfter: Bool = false
+  ) {
+    guard !responding else { return }
+    responding = true
+    var headers = HTTPHeaders([("Connection", "close"), ("Cache-Control", "no-store")])
+    if status != .noContent {
+      headers.add(name: "Content-Type", value: "application/json")
+      headers.add(name: "Content-Length", value: String(data.count))
+    }
+    if status == .unauthorized { headers.add(name: "WWW-Authenticate", value: "Bearer") }
     if retryAfter { headers.add(name: "Retry-After", value: "1") }
     context.write(
       wrapOutboundOut(.head(HTTPResponseHead(version: .http1_1, status: status, headers: headers))),
       promise: nil)
-    var buffer = context.channel.allocator.buffer(capacity: data.count)
-    buffer.writeBytes(data)
-    context.write(wrapOutboundOut(.body(.byteBuffer(buffer))), promise: nil)
+    if status != .noContent {
+      var buffer = context.channel.allocator.buffer(capacity: data.count)
+      buffer.writeBytes(data)
+      context.write(wrapOutboundOut(.body(.byteBuffer(buffer))), promise: nil)
+    }
     let promise = context.eventLoop.makePromise(of: Void.self)
     context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: promise)
     // Closing after the flush is essential: unread oversized bodies cannot become another request.
@@ -163,6 +174,7 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
 
   func channelInactive(context: ChannelHandlerContext) {
     authentication?.cancel()
+    route?.cancel()
     context.fireChannelInactive()
   }
   func errorCaught(context: ChannelHandlerContext, error: Error) {

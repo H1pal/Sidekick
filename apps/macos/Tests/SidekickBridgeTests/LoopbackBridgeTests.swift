@@ -15,6 +15,7 @@ struct LoopbackBridgeTests {
     #expect(endpoint.port > 0)
     let absent = try await request(endpoint)
     #expect(absent.1.statusCode == 401)
+    #expect(absent.1.value(forHTTPHeaderField: "WWW-Authenticate") == "Bearer")
     #expect(try errorCode(absent.0) == "UNAUTHORIZED")
     let valid = try await request(endpoint, token: credential.token)
     #expect(valid.1.statusCode == 200)
