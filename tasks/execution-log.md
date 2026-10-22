@@ -72,6 +72,14 @@
 
 현재 쓰기 중인 체크아웃에서는 checkout·stage·commit·merge를 금지한다. 후속 Git 배정안은 깨끗한 별도 통합 체크아웃에서 원격 main 기준 develop/#1 구성, 기존 로컬 커밋 이력의 일반 merge 보존, 이후 #2/#3 파일 범위 분리다. 이 기록은 실행 완료 증거가 아니다. 기존 MIT LICENSE·PRIVATE 설정을 보존하고 보호 설정은 변경하지 않는다.
 
+## 2026-10-21 / 이슈 #1 초기 통합 준비
+
+공유 개발 체크아웃은 수정하지 않고 별도 통합 clone을 만들었다. 원격 `main`의 초기 커밋 `cb201cda`에서 `develop`을 생성·게시하고 `feature/#1-m0-panel-bootstrap`을 만들었다. 일반 merge `761f8e8`로 기존 로컬 `bb0edb9`까지의 네 커밋을 연결했다. 양쪽 초기 이력의 ancestry와 원격 MIT LICENSE의 바이트 동일성을 확인했다. `main`과 PRIVATE·보호 설정은 변경하지 않았다.
+
+이 clone에서 위치 7개·실제 AppKit 3개, 포맷·앱 빌드와 개발용 패키지 검사가 통과했다. TOML 4개, 로컬 문서 링크, workflow YAML, 유효·무효 브랜치/PR 대상 17개 조합을 확인했다. 브랜치·CI 운영은 [Git 작업 규칙](../docs/git-workflow.md)을 따른다. 원격 CI와 독립 리뷰·PR 병합은 후속 증거가 필요하다.
+
+#2의 IDEA 플러그인·샘플과 #3의 계약·상태 처리 미커밋 파일은 이 통합에 복사하지 않았다. 담당자의 개발과 검증 결과 인계 후 각각의 브랜치에 반영한다. 이 초기 통합은 M0 또는 실제 배포 완료가 아니다.
+
 ## 2026-10-22 / 반복 02 / 재개와 리뷰 수정
 
 사용자 재개 후 부모가 `ordinaryUsageAllowed = true`를 확인했다. 기존 사용 한도에 따른 일시중단 이후 작업을 이어간다. 목표 도구에 남은 `usageLimited`는 기존 일시중단 상태의 표시이며, 이 기록에서 새 목표 상태를 만들거나 변경하지 않았다. 아래 결과는 부모가 전달한 검증 근거이며 문서 담당이 제품 검사를 재실행한 것은 아니다.
@@ -98,7 +106,7 @@
 
 #2의 새 산출물은 35,562 bytes, SHA-256 `03ea29a0f12f9cdd4fb755d736aa79373b617cacd5b51187cc7c4c68703c1025`다. 위 결과는 이전 반복의 수정 전 21개 테스트 기록과 구분한다.
 
-HTTP 서버 후보 FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했다. `replaySize = 0`·Content-Length 1,000,000 헤더에 조기 413/Connection close를 응답한 뒤, 동일 연결의 미소비 본문에 해당하는 GET 바이트에 두 번째 413(72 bytes)을 응답했다. 부모가 [로그](/private/tmp/sidekick-ff-probe.log)를 직접 확인했고, 공식 소스의 요청 keep-alive 판단과 개별 연결 종료 공개 API 부재를 확인했다. [ADR-001](../docs/adr/001-local-http-server.md)에 판정 원칙·원인·재현 근거를 반영했다.
+HTTP 서버 후보 FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했다. `replaySize = 0`·Content-Length 1,000,000 헤더에 조기 413/Connection close를 응답한 뒤, 동일 연결의 미소비 본문에 해당하는 GET 바이트에 두 번째 413(72 bytes)을 응답했다. 부모가 당시 로그 `/private/tmp/sidekick-ff-probe.log`(현재 임시 파일 없음)를 직접 확인했고, 공식 소스의 요청 keep-alive 판단과 개별 연결 종료 공개 API 부재를 확인했다. [ADR-001](../docs/adr/001-local-http-server.md)에 판정 원칙·원인·재현 근거를 반영했다.
 
 부모는 직접 fork·자체 HTTP 파서 대신 SwiftNIO의 NIOHTTP1·NIOPosix 대안 검증을 승인했다. 버전은 미확정이며 CI Swift 6.1.2 호환성과 실제 TCP·인증·본문 제한 검증 후 선택한다. main 출시·전체 M0·배포는 완료되지 않았고 Apple 준비 질문도 기존 답변 대기다.
 
@@ -124,3 +132,11 @@ HTTP 서버 후보 FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했다. `re
 [#9 문서 동기화](https://github.com/H1pal/Sidekick/issues/9)는 develop `78d97de` 기준 별도 `/private/tmp/sidekick-docs`에서 진행한다. 원본에서 허용 문서·역할 지침 18개를 비교했고 develop과 다른 10개만 통합했다. 역할 설정에는 지속 규칙을 남기고 PR·commit 현황은 이 문서와 Git 작업 규칙에 보존한다.
 
 원본은 `/private/tmp/sidekick-root-backup-20261021T235623Z`에 보존했다. 소스 manifest 63개 항목의 SHA256·권한·symlink 정보, 변경 소스 47개 별도 복제, 전체 `.git` 625개 파일의 바이트·권한 대조가 통과했다. 백업 디렉터리 권한은 0700이며 manifest SHA256은 `9aca907f85205b91b98ac39f0709270273a7c21d7c0ed98d02f21075eee05b8d`다. 설치 스킬 `.agents`와 생성 캐시는 원위치에 보존했고 제품 코드·원본 refs를 변경하지 않았다. 백업은 로컬 임시 경로의 보존본이며 원격 업로드나 원본 동기화를 뜻하지 않는다. #6과 문서 PR 통합 후 별도 배정과 재대조를 거쳐 허용 경로만 동기화한다.
+
+## 2026-10-22 / 임시 작업 공간 소실과 영구 복구
+
+후속 재개에서 이전 `/private/tmp/sidekick-*` 작업 트리·검증 로그·백업 폴더가 존재하지 않음을 직접 확인했다. 이전 단락의 임시 백업 검증은 당시 실행 이력이며 현재 보존 상태의 증거로 사용하지 않는다. 원격 develop의 PR #4/#5/#7과 문서 PR #10의 `5a75aa2`는 남아 있었다. #6/#8 작업 브랜치는 원격에 게시되지 않았으므로 미게시 제품 코드가 복구되었다고 주장하지 않는다.
+
+원본 파일과 refs를 변경하기 전에 프로젝트 내부 `.sidekick-backups/recovery-20261022T102326Z`에 새 보존본을 만들었다. source 63개 항목과 전체 `.git` 625개 항목의 SHA256·파일 권한·symlink를 복제 후 원본과 다시 대조해 일치했다. 백업 상위·디렉터리 권한은 0700이며 소스 manifest SHA256은 `2967f5a0bca34ebe3bf6032f82283e60192e5888b2f2bac3b1fd9afb38f58929`다. `.agents`와 생성 캐시는 원위치에 보존하고 `.env` 파일을 복사하지 않았다. 검증 후 `.git/info/exclude`에 `/.worktrees/`와 `/.sidekick-backups/`만 로컬 등록했다. 원본의 브랜치·소스 변경은 하지 않았다.
+
+원격에서 `.worktrees/integration`을 복구하고 develop `78d97de`를 확인했다. `.worktrees/docs`는 기존 `feature/#9-workflow-docs-sync`의 PR #10 head, `.worktrees/bridge`와 `.worktrees/plugin-contract`는 같은 실제 이슈 #6/#8의 기존 이름을 사용한 develop 기반 clean 작업 트리다. 새 이슈를 중복 생성하지 않았다. 문서 리뷰에서 누락된 기존 CI 운영 설명과 2026-10-21 초기 통합 기록을 원문으로 복원했다. 원본을 최신 코드로 동기화하거나 M0·서명·공증·실제 배포를 완료한 것은 아니다.

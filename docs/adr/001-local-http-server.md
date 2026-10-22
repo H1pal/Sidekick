@@ -16,7 +16,7 @@ Hummingbird는 Apache-2.0·NIO 기반의 더 넓은 서버 기능을 제공하�
 
 ## TCP 검증 결과와 탈락 근거
 
-2026-10-22 부모가 raw TCP 검사와 [재현 로그](/private/tmp/sidekick-ff-probe.log)를 직접 확인해 전달한 결과다. 문서 담당은 검사를 재실행하지 않았다.
+2026-10-22 부모가 raw TCP 검사와 당시 재현 로그 `/private/tmp/sidekick-ff-probe.log`(후속 재개 시 임시 파일 소실 확인)를 직접 확인해 전달한 결과다. 문서 담당은 검사를 재실행하지 않았다.
 
 1. `replaySize = 0`, `Content-Length: 1000000`인 요청에서 헤더만 보내면 `413`과 `Connection: close`를 수신했다.
 2. 같은 연결에서 미소비 본문에 해당하는 바이트를 GET 요청 형태로 전송하자 서버가 두 번째 HTTP 413 응답(72 bytes)을 보냈다.
