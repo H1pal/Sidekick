@@ -115,6 +115,12 @@ sys.exit(0)
         records.insert(-1, event("issueRecorded", A, issue={"isFailure": True, "isKnown": False}))
         self.assert_rejected(records)
 
+    def test_a_function_without_any_body_case_fails_closed(self):
+        records = completed(A, B)
+        records.remove(event("testCaseStarted", B))
+        records.remove(event("testCaseEnded", B))
+        self.assert_rejected(records)
+
     def test_incomplete_parameter_case_is_rejected(self):
         records = completed(A, B)
         records.remove(event("testCaseEnded", B))

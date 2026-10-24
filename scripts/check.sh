@@ -28,6 +28,9 @@ if swift test --package-path "$SIDEKICK_PACKAGE" --scratch-path "$SIDEKICK_BUILD
   if ! python3 "$SIDEKICK_ROOT/scripts/verify-swift-tests.py" \
       "$SIDEKICK_DISCOVERY" "$SIDEKICK_EVENTS" "$SIDEKICK_TEST_RESULTS/completion.json"; then
     cat "$SIDEKICK_RUN_LOG"
+    # Preserve the actual ABI records in CI failure logs for toolchain diagnosis.
+    cat "$SIDEKICK_DISCOVERY"
+    if [[ -f "$SIDEKICK_EVENTS" ]]; then cat "$SIDEKICK_EVENTS"; fi
     exit 1
   fi
 else

@@ -94,8 +94,8 @@ def verify(discovery_path, events_path):
     for identifier, payload in discovered.items():
         if starts[identifier] != 1 or ends[identifier] != 1:
             raise IncompleteRun(f"Discovered test did not complete exactly once: {identifier}")
-        if payload.get("isParameterized") and not case_starts[identifier]:
-            raise IncompleteRun(f"Parameterized test ran no cases: {identifier}")
+        if not case_starts[identifier]:
+            raise IncompleteRun(f"Test body ran no completed cases: {identifier}")
     modules = collections.Counter(identifier.split(".", 1)[0] for identifier in discovered)
     return {"schema_version": 0, "discovered": len(discovered), "completed": len(discovered),
             "complete_runs": run_ends, "completed_cases": sum(case_ends.values()),
