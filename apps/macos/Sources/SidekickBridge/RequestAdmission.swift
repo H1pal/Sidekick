@@ -43,6 +43,9 @@ actor RequestAdmission {
     try await vault.insert(token: Data(token.utf8), connectorID: id)
     return ConnectionCredential(connectorID: id, token: token)
   }
+  func connections() async throws -> [ConnectionMetadata] {
+    try await vault.connections().filter { !revoked.contains($0.connectorID) }
+  }
   func revokeConnection(_ id: UUID) async throws {
     // Mark before awaiting the vault so a lookup already in flight cannot revive this connection.
     revoked.insert(id)

@@ -66,6 +66,8 @@ public struct BridgeState: Sendable {
   public let serverInstanceID: UUID
   public let stopped: Bool
   public let latestAcceptedFinishByProject: [UUID: BridgeAcceptedFinish]
+  /// The exact session whose reducer holds each authoritative run record.
+  public let runOwnerSessionIDs: [UUID: UUID]
   public let sessions: [BridgeSessionState]
 }
 

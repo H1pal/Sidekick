@@ -260,6 +260,59 @@ struct SessionStoreTests {
         .status == .passed)
   }
 
+  @Test func exportedRunOwnerFollowsAuthoritativeSnapshotAcrossExpiredSessionsAndOptOut()
+    async throws
+  {
+    let store = store()
+    let first = try await register(store)
+    try await initialSnapshot(store, session: first)
+    let started = try changedJSON(bridgeFixture("events-passed")) {
+      $0["events"] = Array(($0["events"] as! [[String: Any]]).prefix(1))
+    }
+    #expect(await call(store, path: "/v1/sessions/\(first)/events", body: started).status == 200)
+    let original = await store.state()
+    #expect(original.runOwnerSessionIDs == [runA: UUID(uuidString: first)!])
+    let second = try await register(store)
+    let completed = try JSONSerialization.data(withJSONObject: [
+      "snapshot_id": UUID().uuidString,
+      "projects": [["project_id": projectA, "display_name": "Restored project"]],
+      "runs": [
+        [
+          "run_id": runA.uuidString, "project_id": projectA,
+          "display_name": "Restored JUnit", "sequence": 2, "status": "passed",
+          "started_at": "2026-10-18T03:10:00Z", "finished_at": "2026-10-18T03:10:01Z",
+          "counts": ["passed": 1, "failed": 0, "skipped": 0, "total": 1], "reason": NSNull(),
+        ]
+      ],
+    ])
+    #expect(
+      await call(store, path: "/v1/sessions/\(second)/snapshot", method: "PUT", body: completed)
+        .status == 200)
+    let restored = await store.state()
+    #expect(restored.runOwnerSessionIDs == [runA: UUID(uuidString: second)!])
+    #expect(
+      restored.sessions.first { $0.sessionID.uuidString == first }?.runs[runA]?.status
+        == .interrupted)
+    #expect(
+      restored.sessions.first { $0.sessionID.uuidString == second }?.runs[runA]?.status == .passed)
+    let third = try await register(store)
+    let optOut = try JSONSerialization.data(withJSONObject: [
+      "snapshot_id": UUID().uuidString, "projects": [], "runs": [],
+    ])
+    #expect(
+      await call(store, path: "/v1/sessions/\(third)/snapshot", method: "PUT", body: optOut).status
+        == 200)
+    let optedOut = await store.state()
+    #expect(optedOut.runOwnerSessionIDs == [runA: UUID(uuidString: second)!])
+    #expect(optedOut.sessions.filter { $0.expired }.count == 2)
+    #expect(optedOut.sessions.first { $0.sessionID.uuidString == third }?.projects.isEmpty == true)
+    #expect(
+      optedOut.sessions.first { $0.sessionID.uuidString == second }?.runs[runA]?.status == .passed)
+    // State export is a value snapshot, and restoring history does not invent a finish notification.
+    #expect(original.runOwnerSessionIDs == [runA: UUID(uuidString: first)!])
+    #expect(optedOut.latestAcceptedFinishByProject.isEmpty)
+  }
+
   @Test func revocationStopAndCancellationRejectAlreadyAuthenticatedRequests() async throws {
     let store = store()
     let session = try await register(store)

@@ -8,17 +8,29 @@ public protocol TokenVault: Sendable {
   func insert(token: Data, connectorID: UUID) async throws
   func authenticate(token: Data) async throws -> UUID?
   func revoke(connectorID: UUID) async throws
+  func connections() async throws -> [ConnectionMetadata]
 }
 
 public actor InMemoryTokenVault: TokenVault {
   private var tokens: [UUID: Data] = [:]
+  private var createdAt: [UUID: Date] = [:]
   public init() {}
-  public func insert(token: Data, connectorID: UUID) { tokens[connectorID] = token }
+  public func insert(token: Data, connectorID: UUID) {
+    tokens[connectorID] = token
+    createdAt[connectorID] = Date()
+  }
   public func authenticate(token: Data) -> UUID? {
     guard !token.isEmpty else { return nil }
     return tokens.first { constantTimeEqual($0.value, token) }?.key
   }
-  public func revoke(connectorID: UUID) { tokens.removeValue(forKey: connectorID) }
+  public func revoke(connectorID: UUID) {
+    tokens.removeValue(forKey: connectorID)
+    createdAt.removeValue(forKey: connectorID)
+  }
+  public func connections() -> [ConnectionMetadata] {
+    createdAt.map { ConnectionMetadata(connectorID: $0.key, createdAt: $0.value) }
+      .sorted { $0.connectorID.uuidString < $1.connectorID.uuidString }
+  }
 }
 
 /// All Security framework calls run on this actor, away from the main actor.
@@ -66,6 +78,26 @@ public actor KeychainTokenVault: TokenVault {
     query[kSecAttrAccount] = connectorID.uuidString
     let status = SecItemDelete(query as CFDictionary)
     if status != errSecItemNotFound { try check(status, operation: "revoke") }
+  }
+
+  public func connections() throws -> [ConnectionMetadata] {
+    var query = baseQuery
+    let context = LAContext()
+    context.interactionNotAllowed = true
+    query[kSecUseAuthenticationContext] = context
+    query[kSecReturnAttributes] = true
+    query[kSecMatchLimit] = kSecMatchLimitAll
+    // Deliberately omit kSecReturnData: listing never fetches a secret.
+    var result: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &result)
+    if status == errSecItemNotFound { return [] }
+    try check(status, operation: "connections")
+    return (result as? [[CFString: Any]] ?? []).compactMap { item in
+      guard let account = item[kSecAttrAccount] as? String,
+        let id = UUID(uuidString: account), let date = item[kSecAttrCreationDate] as? Date
+      else { return nil }
+      return ConnectionMetadata(connectorID: id, createdAt: date)
+    }.sorted { $0.connectorID.uuidString < $1.connectorID.uuidString }
   }
 
   private var baseQuery: [CFString: Any] {
