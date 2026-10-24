@@ -18,6 +18,8 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.util.Alarm
 import dev.sidekick.core.*
+import dev.sidekick.connection.*
+import java.time.Instant
 import java.util.IdentityHashMap
 import java.util.UUID
 
@@ -33,7 +35,11 @@ class ProjectIdentity : PersistentStateComponent<ProjectIdentity.IdentityState> 
     }
 }
 
-data class ObservedRun(val key: RunKey, val state: RunState, val summary: TestSummary?, val reason: RunReason? = null) {
+data class ObservedRun(val key: RunKey, val state: RunState, val summary: TestSummary?, val reason: RunReason? = null,
+    val displayName: String = "JUnit", val startedAt: String? = null, val finishedAt: String? = null) {
+    fun metadata(): RunObservation? = startedAt?.let {
+        RunObservation(key, displayName, it, finishedAt, state, summary, reason)
+    }
     override fun toString(): String = "${state.name.lowercase()} · ${key.runId} · tests=${summary?.started ?: "?"}"
 }
 
@@ -41,7 +47,7 @@ data class ObservedRun(val key: RunKey, val state: RunState, val summary: TestSu
 @Service(Service.Level.PROJECT)
 class JUnitObserver(private val project: Project) : Disposable {
     private data class Target(val executor: Executor, val descriptor: RunContentDescriptor?, val handler: ProcessHandler, val executionId: Long)
-    private data class Tracked(val key: RunKey, val environment: ExecutionEnvironment, var root: SMRootTestProxy?, var exitCode: Int? = null, var finished: Boolean = false)
+    private data class Tracked(val key: RunKey, val environment: ExecutionEnvironment, var root: SMRootTestProxy?, var exitCode: Int? = null, var finished: Boolean = false, val displayName: String, val startedAt: String)
     private val targets = RunRegistry<Target>(project.getService(ProjectIdentity::class.java).id())
     private val active = IdentityHashMap<ProcessHandler, Tracked>()
     private val history = ObservedRunHistory()
@@ -60,8 +66,10 @@ class JUnitObserver(private val project: Project) : Disposable {
         // A reused tab must never become the target for an older run.
         val key = targets.register(Target(environment.executor, descriptor, handler, environment.executionId))
         val root = (descriptor?.executionConsole as? SMTRunnerConsoleView)?.resultsViewer?.testsRootNode
-        active[handler] = Tracked(key, environment, root)
-        publish(ObservedRun(key, RunState.RUNNING, null))
+        val startedAt = Instant.now().toString()
+        val displayName = RunWireMapper.name(environment.runProfile.name)
+        active[handler] = Tracked(key, environment, root, displayName = displayName, startedAt = startedAt)
+        publish(ObservedRun(key, RunState.RUNNING, null, displayName = displayName, startedAt = startedAt))
         if (handler.isProcessTerminated) terminated(handler, handler.exitCode ?: -1)
     }
 
@@ -88,11 +96,14 @@ class JUnitObserver(private val project: Project) : Disposable {
         val summary = root?.let { summarizeJUnit(it, track.finished) }
         val evidence = RunEvidence(track.exitCode, handler.getUserData(ProcessHandler.TERMINATION_REQUESTED) == true, summary)
         targets.complete(track.key)
-        publish(ObservedRun(track.key, evidence.state(), summary, evidence.reason()))
+        publish(ObservedRun(track.key, evidence.state(), summary, evidence.reason(), track.displayName,
+            track.startedAt, Instant.now().toString()))
     }
 
     private fun publish(run: ObservedRun) {
         history.publish(run)
+        if (project.getService(ProjectConnectionSettings::class.java).enabled)
+            project.getService(BridgeProjectLifecycle::class.java).publish(run)
         log.info("Sidekick observation project=${run.key.projectId} session=${run.key.sessionId} run=${run.key.runId} state=${run.state} reason=${run.reason} tests=${run.summary?.started}")
     }
 
