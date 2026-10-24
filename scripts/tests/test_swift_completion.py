@@ -89,6 +89,29 @@ sys.exit(0)
         self.assertEqual(status, 0, output)
         self.assertTrue(built)
 
+    def test_runtime_declared_suite_does_not_require_list_suite_metadata(self):
+        suite = "UITests.Spec"
+        metadata = {"version": 0, "kind": "test", "payload": {
+            "id": suite, "kind": "suite", "name": "Spec"}}
+        records = completed(A, B)
+        records.insert(1, event("testStarted", suite))
+        records.insert(-1, event("testEnded", suite))
+        status, built, output = self.invoke([metadata] + records)
+        self.assertEqual(status, 0, output)
+        self.assertTrue(built)
+
+    def test_runtime_function_metadata_cannot_admit_an_unknown_function(self):
+        unknown = "OtherTests/replacement()"
+        self.assert_rejected([test_record(unknown)] + completed(A, unknown))
+
+    def test_parameterized_function_must_complete_at_least_one_case(self):
+        metadata = [test_record(A), test_record(B)]
+        metadata[1]["payload"]["isParameterized"] = True
+        records = completed(A, B)
+        records.remove(event("testCaseStarted", B))
+        records.remove(event("testCaseEnded", B))
+        self.assert_rejected(records, discovery=metadata)
+
     def test_exit_zero_with_an_unfinished_test_fails_closed(self):
         self.assert_rejected(completed(A)[:-1] + [event("testStarted", B)])
 
@@ -115,11 +138,13 @@ sys.exit(0)
         records.insert(-1, event("issueRecorded", A, issue={"isFailure": True, "isKnown": False}))
         self.assert_rejected(records)
 
-    def test_a_function_without_any_body_case_fails_closed(self):
+    def test_nonparameterized_functions_complete_without_case_events(self):
         records = completed(A, B)
         records.remove(event("testCaseStarted", B))
         records.remove(event("testCaseEnded", B))
-        self.assert_rejected(records)
+        status, built, output = self.invoke(records)
+        self.assertEqual(status, 0, output)
+        self.assertTrue(built)
 
     def test_incomplete_parameter_case_is_rejected(self):
         records = completed(A, B)

@@ -49,7 +49,15 @@ def verify(discovery_path, events_path):
     active_run = False
     run_starts = run_ends = 0
     for record in records(events_path):
-        if record["kind"] != "event":
+        if record["kind"] == "test":
+            # Swift 6.1 list emits functions only; its runtime also declares suites.
+            # Accept only explicit suite metadata, never an unknown function ID.
+            payload = record["payload"]
+            if payload.get("kind") == "suite":
+                identifier = payload.get("id")
+                if not isinstance(identifier, str) or not identifier or identifier in discovered:
+                    raise IncompleteRun("Runtime contains an invalid suite ID")
+                known_ids.add(identifier)
             continue
         event = record["payload"]
         kind, identifier = event.get("kind"), event.get("testID")
@@ -94,8 +102,8 @@ def verify(discovery_path, events_path):
     for identifier, payload in discovered.items():
         if starts[identifier] != 1 or ends[identifier] != 1:
             raise IncompleteRun(f"Discovered test did not complete exactly once: {identifier}")
-        if not case_starts[identifier]:
-            raise IncompleteRun(f"Test body ran no completed cases: {identifier}")
+        if payload.get("isParameterized") and not case_starts[identifier]:
+            raise IncompleteRun(f"Parameterized test ran no cases: {identifier}")
     modules = collections.Counter(identifier.split(".", 1)[0] for identifier in discovered)
     return {"schema_version": 0, "discovered": len(discovered), "completed": len(discovered),
             "complete_runs": run_ends, "completed_cases": sum(case_ends.values()),
