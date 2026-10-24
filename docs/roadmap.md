@@ -1,6 +1,6 @@
 # Sidekick 기획부터 배포까지의 로드맵
 
-기준일: 2026-10-21 · 상태 갱신: 2026-10-22 · 제품 가칭: Sidekick · 개발 위치: `/Users/gmlvkf282/Desktop/Sidekick`
+기준일: 2026-10-21 · 상태 갱신: 2026-10-24 · 제품 가칭: Sidekick · 개발 위치: `/Users/gmlvkf282/Desktop/Sidekick`
 
 ## 목표와 범위
 
@@ -10,7 +10,7 @@ Mac에서 다른 작업을 하는 동안 IDEA의 테스트 상태를 확인하�
 
 ## 준비 상태와 진행 판단
 
-제품 목적, MVP, F-01~10, API 초안, T-01~10, 성능 목표, 배포 방향은 문서화되어 있다. 64pt 패널의 구현·자동 테스트와 개발용 패키지 실행까지 확인했다. IDEA 플러그인과 계약·상태 기반의 자동 검사·독립 리뷰·develop 병합까지 확인했다. 실제 JUnit GUI 6개·결과 복귀와 최종 지원 범위 검증은 남아 있다. Swift·Xcode·IDEA·JDK가 있어 M0 개발을 시작했다. 정식 배포까지의 모든 준비가 끝났다는 의미는 아니다.
+제품 목적, MVP, F-01~10, API 초안, T-01~10, 성능 목표, 배포 방향은 문서화되어 있다. 64pt 패널의 구현·자동 테스트와 개발용 패키지 실행까지 확인했다. IDEA 관찰기·공통 계약·상태 기반, 인증된 세션 API와 IDEA HTTP 클라이언트의 자동 검사·독립 리뷰·develop 병합까지 확인했다. 앱 연결·상태 표시(#18)와 IDEA 연결·JUnit 전송(#19)은 구현·검증 중이며 미병합이다. 실제 JUnit GUI 6개·결과 복귀와 최종 지원 범위 검증은 남아 있다. Swift·Xcode·IDEA·JDK가 있어 M0 개발을 시작했다. 정식 배포까지의 모든 준비가 끝났다는 의미는 아니다.
 
 추가한 준비 항목은 전용 Git 저장소, 도구 버전 기록, 단계별 완료 기준, 실행 가능한 작업 목록, 로컬 실행·검증 방법이다. 상세 근거는 [개발 준비 점검](readiness.md), 기존 패널 작업은 [M0 패널 계획](../tasks/plan.md), 이후 반복은 [연속 실행 계획](../tasks/continuous-plan.md), 실제 상태와 증거는 [작업 목록](../tasks/todo.md)·[실행 기록](../tasks/execution-log.md)을 따른다.
 
@@ -31,9 +31,9 @@ Mac에서 다른 작업을 하는 동안 IDEA의 테스트 상태를 확인하�
 
 1. **DEV-01 / F-01,F-08:** 64pt 소형 패널을 표시하고 메뉴에서 숨김·표시·기본 위치 복구를 수행한다. 다른 앱의 입력 포커스를 빼앗지 않아야 한다. 위치 계산을 자동 테스트하고 창 동작은 실제 실행으로 확인한다. 드래그·전체 화면·모니터 연결 해제는 수동 검증 항목이다.
 2. **DEV-02 / F-04,F-06:** IDEA 자체 JUnit 실행기로 시작·통과·실패·취소·0개 테스트·결과 미확정을 재현한다. `project_id`·`session_id`·`run_id`를 구분하고 요청한 실행 탭으로만 복귀한다. IDE 샌드박스에서 개발하며 일상 작업용 IDE에 자동 설치하지 않는다.
-3. **DEV-03 / F-02:** loopback 전용 서버, 연결별 토큰, Keychain/PasswordSafe 저장, 인증 실패·폐기·재시작 재연결을 검증한다. HTTP 서버 라이브러리는 이 단계에서 비교·고정하고 자체 HTTP 파서는 만들지 않는다. FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했으며 [SwiftNIO 2.104.0 후보](adr/001-local-http-server.md)를 검증 중이다. 브리지 로컬 테스트 13개가 통과했지만 최종 전체 검사·CI와 세션·이벤트·앱 통합 완료를 뜻하지 않는다.
+3. **DEV-03 / F-02:** loopback 전용 서버, 연결별 토큰, Keychain/PasswordSafe 저장, 인증 실패·폐기·재시작 재연결을 검증한다. HTTP 서버 라이브러리는 이 단계에서 비교·고정하고 자체 HTTP 파서는 만들지 않는다. FlyingFox 0.27.1은 실제 TCP 검사에서 탈락했다. [SwiftNIO 2.104.0](adr/001-local-http-server.md)을 사용한 브리지 첫 단위는 PR #11로 병합했고 로컬·원격 Swift 6.1.2에서 총 53개 테스트를 통과했다. 이는 첫 단위의 Keychain·인증·discovery·health 검증 결과다. 세션 API와 PasswordSafe·HTTP 클라이언트는 아래 후속 PR로 병합했고 앱/IDE 실제 통합은 진행 중이다.
 
-현재 DEV-02 플러그인은 PR #7, DEV-03 선행 계약·상태 기반은 PR #5로 develop에 병합됐다. #6 브리지는 health·인증·Keychain·discovery 첫 단위를 구현 중이며 세션·이벤트·앱 통합은 미구현이다. DEV-04의 OpenAPI·fixture·Swift 상태 환원기 일부를 앞당긴 결과이며, M1 진입이나 저장·스냅샷을 포함한 DEV-04 전체 완료를 뜻하지 않는다.
+현재 DEV-02 관찰기는 PR #7, 선행 계약·상태 기반은 PR #5, 브리지 첫 단위는 PR #11, Gregorian 수정과 Kotlin wire 계약은 PR #17/#13으로 develop에 병합됐다. 후속 [#14 세션·이벤트 API / PR #21](https://github.com/H1pal/Sidekick/pull/21)은 `d2a1360`, [#15 클라이언트 / PR #23](https://github.com/H1pal/Sidekick/pull/23)은 `db74784`로 병합됐다. 실제 루트의 Swift 74개·Kotlin 84개, 빌드·개발용 패키지·strict codesign과 clean 상태를 확인했다. 공통 fixture 10개와 서버 snapshot·이벤트 원자성은 검증했으며, 앱 연결 [#18](https://github.com/H1pal/Sidekick/issues/18)과 IDEA JUnit 전송 [#19](https://github.com/H1pal/Sidekick/issues/19)은 구현 중이다. SQLite·보존 기간·결과 명령·실제 JUnit E2E가 남아 있어 M0/M1이나 DEV-04 전체를 완료로 표시하지 않는다. [실행 기록](../tasks/execution-log.md)에서 로컬·SDK·CI 검증 범위를 구분한다.
 
 M0 이전의 UI는 개발용 상태 표시기다. IDEA가 연결되지 않은 상태를 성공·실행 중으로 위장하지 않는다. 미니 패널의 성공이 JUnit 연동이나 MVP 완성을 뜻하지 않는다.
 
@@ -67,7 +67,7 @@ M0 이전의 UI는 개발용 상태 표시기다. IDEA가 연결되지 않은 �
 | 최소 지원 macOS·IDEA 빌드·Java·Gradle·라이브러리 | M0 종료 | macOS 14+/Apple Silicon은 제안, 실제 지원 미검증 |
 | 캐릭터 최종 디자인·자산 이용 조건 | DEV-06 착수 / 공개 전 | 자작 기본 캐릭터 사용 허용 질문 답변 대기 |
 | 제품명·번들 ID·플러그인 ID·코드 라이선스 | DEV-10 전 | Sidekick 이름 질문 답변 대기, 개발용/공개용 ID 구분, 원격의 기존 MIT 라이선스 보존 |
-| GitHub 저장소 소유자·공개 범위·게시 위치 | 원격 저장소 연결 전 | 사용자 지정 H1pal/Sidekick, 기존 PRIVATE·main과 H1pal 인증 확인. 비공개 유지, 연결·게시 검증 대기 |
+| GitHub 저장소 소유자·공개 범위·게시 위치 | 원격 저장소 연결 전 | 사용자 지정 H1pal/Sidekick, 기존 PRIVATE·main과 H1pal 인증 확인. 비공개 유지, develop 통합 진행·릴리스 게시 검증 대기 |
 | Apple 가입·인증서·공증 자격 증명 | DEV-11 전 | Apple Development 1개 확인, Developer ID Application 없음. 배포용 Developer ID·공증 준비 대기 |
 | JetBrains 게시자 계정 | Marketplace 제출 전 | 미확인, 로컬 플러그인 개발을 막지 않음 |
 
