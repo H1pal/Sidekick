@@ -6,13 +6,13 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 ## 현재 상태
 
-2026-10-22 재개 기준, M0의 첫 macOS 패널 초기 구성을 구현하고 [PR #4](https://github.com/H1pal/Sidekick/pull/4)를 `develop`에 병합했다(`4716c16`). 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료, 화면 변경 시 위치 제한이 동작한다. 위치 계산 7개와 실제 AppKit 창 동작 3개 테스트, 포맷 검사와 빌드가 통과했다. 개발용 앱 패키지도 실행했다.
+2026-10-24 확인 기준, 첫 macOS 패널과 IDEA JUnit 관찰기, 공통 계약·상태 환원기, 인증된 loopback 서버와 IDEA HTTP 클라이언트를 `develop`에 병합했다. 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료와 화면 변경 시 위치 제한이 동작한다. 패널의 드래그·전체 화면·물리 모니터 제거·VoiceOver 수동 검증은 남아 있다.
 
-계약·상태 기반 [PR #5](https://github.com/H1pal/Sidekick/pull/5)와 IDEA 플러그인 [PR #7](https://github.com/H1pal/Sidekick/pull/7)에 이어, 인증된 loopback 브리지 [PR #11](https://github.com/H1pal/Sidekick/pull/11)을 `develop`에 병합했다(`78be765`). 브리지는 health·Bearer 인증·Keychain·discovery의 라이브러리 구현이며 로컬과 원격 Swift 6.1.2에서 53개 테스트를 통과했다. 앱은 아직 브리지를 시작하지 않으며 세션·이벤트·결과 명령과 IDEA 네트워크 연결은 미구현이다.
+[#14 세션 API / PR #21](https://github.com/H1pal/Sidekick/pull/21)은 `d2a1360`, [#15 IDEA 클라이언트 / PR #23](https://github.com/H1pal/Sidekick/pull/23)은 `db74784`로 병합했다. 서버는 인증된 health·등록·heartbeat·snapshot·events와 소유권·중복 처리·재시작 검증을 제공한다. 클라이언트는 PasswordSafe·안전한 discovery 읽기·loopback HTTP 전송과 응답 크기·시간 제한·취소·오류 분류를 제공한다. 공통 fixture 10개를 양쪽에서 검증했다. 이는 라이브러리 구현이며 제품의 실제 JUnit 연결 완료를 뜻하지 않는다.
 
-[#8 Kotlin wire 계약](https://github.com/H1pal/Sidekick/issues/8)은 로컬 47개 테스트·Plugin Verifier·공식 IDEA SDK 검증 후 [PR #13](https://github.com/H1pal/Sidekick/pull/13)의 최신 원격 CI와 독립 리뷰를 통과해 `develop`에 병합했다(`debdbe3`). [#12 날짜 검증 수정](https://github.com/H1pal/Sidekick/issues/12)도 [PR #17](https://github.com/H1pal/Sidekick/pull/17)로 먼저 병합했다(`5c6a46e`). 양쪽은 같은 proleptic Gregorian 달력을 사용하며 통합 Swift Core 39개+AppKit 3개+Bridge 15개, 총 57개 검사를 통과했다. 원본 작업 폴더는 소스·Git·기존 refs를 영구 보존한 뒤 `develop` `debdbe3`까지 ff-only 동기화했다. 실제 루트에서도 Swift 57개·플러그인 47개·개발용 패키지와 서명 검증이 통과했다. [#14 세션 API](https://github.com/H1pal/Sidekick/issues/14)와 [#15 IDEA 클라이언트](https://github.com/H1pal/Sidekick/issues/15)는 별도 worktree에서 구현 중이며 상세 근거는 [실행 기록](tasks/execution-log.md)에 남긴다.
+원본 작업 폴더를 소스·Git·기존 refs 보존 후 `develop` `db74784`까지 ff-only 동기화했다. 실제 루트에서 Swift 74개(Core 39+AppKit 3+Bridge 32), Kotlin 84개, 앱·플러그인 빌드와 개발용 패키지·strict codesign 검증이 통과했다. 앱의 시작·연결 관리·상태 표시 [#18](https://github.com/H1pal/Sidekick/issues/18)과 IDEA 프로젝트 연결·JUnit 전송 coordinator [#19](https://github.com/H1pal/Sidekick/issues/19)는 별도 worktree에서 구현·검증 중이다. 아직 병합하지 않았으며 병합된 루트 앱은 IDEA 미연결 상태를 표시한다.
 
-실제 JUnit GUI 6개 시나리오·정확한 결과 복귀, 드래그·전체 화면·물리 모니터 제거·VoiceOver 검증은 남아 있다. DEV-01 전체와 M0를 완료로 표시하지 않는다. 개발부터 실제 배포까지 [연속 실행 계획](tasks/continuous-plan.md)에 따라 이어가며 검증 근거와 질문을 [실행 기록](tasks/execution-log.md)에 남긴다.
+실제 JUnit GUI 6개 시나리오·정확한 실행 결과 복귀, SQLite 저장·보존 기간, 선반·접근성·성능·정식 서명·공증·배포 검증은 남아 있다. M0와 MVP 전체를 완료로 표시하지 않는다. [연속 실행 계획](tasks/continuous-plan.md)에 따라 개발과 배포를 이어가며 단계별 근거와 질문을 [실행 기록](tasks/execution-log.md)에 남긴다.
 
 ## 핵심 경험
 
@@ -55,7 +55,7 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 | [개발·배포 계획](https://app.notion.com/p/3fd925cab09c8124a33ed2ff2432382d) | M0~M3, 개발 의존성, 배포 |
 | [결정·리스크·참고 자료](https://app.notion.com/p/3fd925cab09c81659da6ca4cbdd37908) | ADR, 미확정 사항, 참고 사례 |
 
-현재 Notion 커넥터는 이전 계정에 연결되어 새 허브를 읽을 수 없다. 이번 로드맵·진행 상태는 로컬 문서에 반영했으며, Notion 갱신은 올바른 워크스페이스 연결 후 수행한다.
+2026-10-24 부모가 Notion 연결을 다시 확인했으나 승인된 SideKick 워크스페이스와 달라 외부 문서를 수정하지 않았다. 최신 Notion을 열람·동기화했다고 주장하지 않으며, 로드맵·진행 상태는 로컬 문서에 반영한다. Notion 대조·갱신은 올바른 워크스페이스 연결 후 수행한다.
 
 - [전체 로드맵](docs/roadmap.md) · [개발 준비 점검](docs/readiness.md)
 - [M0 기술 검증 계획](docs/m0-plan.md) · [구현 계획](tasks/plan.md) · [작업 목록](tasks/todo.md)

@@ -1,6 +1,6 @@
 # ADR-001: 로컬 HTTP 서버 후보 검증
 
-최초 작성: 2026-10-21 · 갱신: 2026-10-22 · 상태: FlyingFox TCP 검증 탈락, SwiftNIO 브리지 첫 단위 채택·PR #11 병합 · 대상: M0 DEV-03
+최초 작성: 2026-10-21 · 갱신: 2026-10-24 · 상태: FlyingFox TCP 검증 탈락, SwiftNIO 채택·세션 API/IDEA 클라이언트 PR #21/#23 병합 · 대상: M0 DEV-03
 
 ## 맥락과 최초 후보
 
@@ -49,17 +49,22 @@ Hummingbird는 Apache-2.0·NIO 기반의 더 넓은 서버 기능을 제공하�
 
 정확한 의존성은 `apps/macos/Package.resolved`, 원문 라이선스와 고지는 루트 `THIRD_PARTY_NOTICES.md`에 포함한다. 앱이 실제 브리지를 링크하는 단계에서 배포 번들에도 고지를 포함해야 한다.
 
-## 남은 통합·보강 검증
+## 후속 API·클라이언트와 남은 통합
 
-첫 단위의 유일한 엔드포인트는 인증된 GET `/v1/health`다. 기존 앱은 아직 `SidekickBridge`를 링크하거나 시작하지 않는다.
+PR #11 첫 단위의 엔드포인트는 인증된 GET `/v1/health`였다. 후속 [#14 / PR #21](https://github.com/H1pal/Sidekick/pull/21)을 develop `d2a1360`으로 병합해 POST `/v1/sessions`, 빈 본문의 POST heartbeat, PUT snapshot, POST events를 추가했다. 서버 저장소가 연결·프로젝트·실행 소유권과 상태 갱신을 원자적으로 검증한다. 등록 재시도는 같은 키·같은 알려진 필드에 원래 응답을 반환하며, 변경 요청은 충돌하고 이전 세션은 410으로 만료된다. 45초 stale 표시는 만료와 구분하며 heartbeat로 복구한다. 마지막 수용된 종료의 run/event ID는 서버 인스턴스를 epoch로 삼아 실제 수용 순서를 유지하고 중복·무시 이벤트·snapshot으로 알림을 재발생시키지 않는다.
 
-- [ ] #14: 세션·heartbeat·snapshot·event API, 소유권·등록 멱등성·stale 표시와 세션 만료 구분·원자적 배치·재시작 410 검증
-- [ ] #15: IDEA PasswordSafe·loopback 클라이언트·응답 제한·오류 분류 검증
-- [ ] 요청 시간 제한·동시 연결 상한 보강
-- [ ] 앱 시작·명시적 토큰 복사/연결 UI·명령·실제 IDEA 재연결/재동기화
+실제 TCP에서 소유권 분리·등록/이벤트 멱등성·누락/충돌·원자성·재시작 410·폐기 401·본문 상한·UTF-8/미디어 타입·204 framing을 검증했다. Swift 74개(Core 39+AppKit 3+Bridge 32), OpenAPI 3.1·스키마 19개·공통 fixture 10개가 통과했다. API 상태는 서버 인스턴스 메모리에 유지하며 SQLite나 영구 보존을 구현한 것은 아니다. 근거는 `.worktrees/session-api/build/proofs/verification.md`, `source-manifest.json`, `check.log`, `schema.log`다.
+
+[#15 / PR #23](https://github.com/H1pal/Sidekick/pull/23)을 develop `db74784`로 병합했다. IDEA 클라이언트는 PasswordSafe를 IO dispatcher에서 접근하고 안전한 discovery 파일로부터 검증한 `127.0.0.1` 포트만 사용한다. 프록시와 redirect를 사용하지 않으며 64KiB 요청/응답 상한, 시간 제한·취소, 인증 실패·재등록·재동기화·일시 오류 분류를 제공한다. Kotlin 84개와 Plugin Verifier Compatible 근거, SDK별 재검증 범위는 [실행 기록](../../tasks/execution-log.md)에 남긴다. 사용자의 실제 PasswordSafe 자격 증명을 조회하지 않고 격리된 backend로 검증했다.
+
+- [x] #14: 세션·heartbeat·snapshot·events, 소유권·등록 멱등성·stale/만료 구분·원자적 배치·재시작 검증과 develop 병합
+- [x] #15: PasswordSafe·안전한 discovery·loopback 클라이언트·응답 제한·오류 분류 검증과 develop 병합
+- [ ] #22: 서버 요청 시간 제한·동시 연결 상한 — 이슈 등록, 구현·검증 대기
+- [ ] #18/#19: 앱 시작·명시적 토큰 복사/폐기·연결 UI·IDEA 프로젝트 opt-in/JUnit 전송·실제 재연결/재동기화 — 구현·검증 중, 미병합
+- [ ] 결과 명령·SQLite 저장·보존 기간·실제 JUnit GUI 6개·정확한 결과 복귀
 - [ ] 최소 지원 macOS와 실제 앱/IDE E2E·라이선스 번들 포함
 
-Keychain 검증과 서버 라이브러리 채택을 PasswordSafe·세션/이벤트·앱 통합 완료로 해석하지 않는다. 개발용 ad-hoc 패키지는 정식 서명·공증·배포가 아니다.
+라이브러리 API·클라이언트의 통과를 앱/IDE 연결 완료로 해석하지 않는다. develop 루트 앱은 아직 브리지를 시작하지 않으며 #18의 작성 중인 변경과 구분한다. 개발용 ad-hoc 패키지·strict codesign 검증은 Developer ID 서명·공증·실제 배포가 아니다.
 
 ## 공식 근거
 

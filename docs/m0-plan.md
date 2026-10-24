@@ -1,6 +1,6 @@
 # M0 기술 검증 계획
 
-작성일: 2026-10-18 · 갱신: 2026-10-22 · 상태: DEV-01 자동 검증 완료·수동 대기. 플러그인·계약·브리지 첫 단위 develop 병합, 실제 GUI·앱/IDE 통합 대기
+작성일: 2026-10-18 · 갱신: 2026-10-24 · 상태: DEV-01 자동 검증 완료·수동 대기. 세션 API·IDEA 클라이언트 develop 병합, 앱/IDE 연결 구현 중·실제 GUI 검증 대기
 
 출처: [개발 로드맵](https://app.notion.com/p/3fd925cab09c8124a33ed2ff2432382d), [기능 명세](https://app.notion.com/p/3fd925cab09c815ebca6ef6e433d5896), [아키텍처](https://app.notion.com/p/3fd925cab09c812095bbe5bf6b56315f).
 
@@ -32,7 +32,7 @@ DEV-02의 여섯 시나리오는 기존 로드맵의 “6개 상태 시나리오
 
 ## 구조 제안
 
-`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5, health·인증·Keychain·discovery 브리지 라이브러리는 PR #11로 develop에 병합됐다. 실제 JUnit GUI·세션·이벤트·명령·앱 통합은 남아 있다. 원본 폴더는 소스·Git·기존 브랜치를 보존하고 develop `78be765`로 동기화했으며 [실행 기록](../tasks/execution-log.md)에 루트의 새 검사 결과를 남겼다. `scripts/release/`는 후속 계획 경로다.
+`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5, 인증된 브리지 첫 단위는 PR #11로 develop에 병합됐다. 후속 PR #21은 등록·heartbeat·snapshot·events를, PR #23은 PasswordSafe·HTTP 클라이언트를 제공한다. 원본 폴더는 소스·Git·기존 브랜치를 보존하고 develop `db74784`까지 ff-only 동기화했다. 실제 루트 Swift 74개·Kotlin 84개·빌드·개발용 패키지·strict codesign 통과 근거는 [실행 기록](../tasks/execution-log.md)을 따른다. 앱 연결/상태 표시(#18)·IDEA 연결/JUnit 전송(#19)은 구현·검증 중이며 미병합이다. 실제 JUnit GUI·정확한 결과 복귀·결과 명령·SQLite 저장은 남아 있다. `scripts/release/`는 후속 계획 경로다.
 
 ```text
 apps/macos/             macOS 앱
@@ -59,6 +59,6 @@ scripts/release/       배포 자동화
 - [ ] 인증 실패와 연결 폐기 처리, 앱 재시작 후 상태 재동기화
 - [x] 첫 패널의 OS·IDE·도구 버전, 재현 절차, 자동 검증 결과와 미검증 항목 기록
 
-M0의 브리지 검증을 위해 DEV-04의 OpenAPI·fixture·Swift 상태 환원기 일부를 앞당겨 진행한다. 이는 M1 게이트 통과나 저장·스냅샷을 포함한 DEV-04 완료를 뜻하지 않는다. 이후 반복 단위는 [연속 실행 계획](../tasks/continuous-plan.md)에 기록한다.
+M0의 브리지 검증을 위해 DEV-04의 OpenAPI·공통 fixture 10개·Swift 상태 환원기·서버 snapshot/API와 Kotlin 클라이언트를 앞당겨 병합했다. 저장·보존 기간·실제 앱/IDE 연결이 남아 있어 M1 게이트나 DEV-04 전체를 완료로 표시하지 않는다. 이후 반복 단위는 [연속 실행 계획](../tasks/continuous-plan.md)에 기록한다.
 
 M0 결과에 따라 API와 지원 범위를 조정하고 ADR에 근거를 남긴다. M0가 통과하면 M1에서 상태 처리·저장·플러그인·캐릭터 UI를 연결한다. M2에서 선반·접근성·성능을 검증하고 M3에서 서명·공증·설치 검증과 배포를 진행한다. 각 단계의 상태는 실제 증거를 확보한 뒤 갱신한다.
