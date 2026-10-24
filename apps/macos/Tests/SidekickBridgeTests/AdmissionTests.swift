@@ -52,6 +52,7 @@ private actor SuspendedVault: TokenVault {
     return id
   }
   func revoke(connectorID: UUID) {}
+  func connections() -> [ConnectionMetadata] { [] }
   func waitForLookup() async {
     if lookup != nil { return }
     await withCheckedContinuation { waiting = $0 }

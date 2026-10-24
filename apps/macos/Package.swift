@@ -24,10 +24,10 @@ let package = Package(
         .product(name: "NIOPosix", package: "swift-nio"),
         .product(name: "DequeModule", package: "swift-collections"),
       ]),
-    .target(name: "SidekickUI", dependencies: ["SidekickCore"]),
-    .executableTarget(name: "SidekickApp", dependencies: ["SidekickUI"]),
+    .target(name: "SidekickUI", dependencies: ["SidekickCore", "SidekickBridge"]),
+    .executableTarget(name: "SidekickApp", dependencies: ["SidekickUI", "SidekickBridge"]),
     .testTarget(name: "SidekickCoreTests", dependencies: ["SidekickCore"]),
     .testTarget(name: "SidekickBridgeTests", dependencies: ["SidekickBridge"]),
-    .testTarget(name: "SidekickUITests", dependencies: ["SidekickUI"]),
+    .testTarget(name: "SidekickUITests", dependencies: ["SidekickUI", "SidekickBridge"]),
   ]
 )
