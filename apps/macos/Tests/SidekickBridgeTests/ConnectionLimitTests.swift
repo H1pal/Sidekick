@@ -222,7 +222,12 @@ extension ConnectionLimitTests {
         overallTimeout: .seconds(2)))
     let credential = try await bridge.createConnection()
     let endpoint = try await bridge.start()
+    let openedAt = ContinuousClock.now
     let first = try limitSocket(port: endpoint.port)
+    let firstObserved = await bridge.resourceUsage()
+    print(
+      "capacity readiness first observation: elapsed=\(openedAt.duration(to: .now)) connections=\(firstObserved.connections) deadlines=\(firstObserved.scheduledDeadlines) work=\(firstObserved.outstandingWork)"
+    )
     #expect(await waitForUsage(bridge) { $0.connections == 1 && $0.scheduledDeadlines == 2 })
     let excess = try limitSocket(port: endpoint.port)
     #expect(try await limitReceive(excess, timeout: 1).closed)
