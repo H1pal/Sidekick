@@ -105,28 +105,36 @@ private func limitSend(_ fd: Int32, _ text: String) throws {
 private func limitReceive(_ fd: Int32, timeout: TimeInterval) async throws -> (
   response: String, closed: Bool
 ) {
-  try await Task.detached {
-    let deadline = ProcessInfo.processInfo.systemUptime + timeout
-    var body = Data()
-    var bytes = [UInt8](repeating: 0, count: 4096)
-    while ProcessInfo.processInfo.systemUptime < deadline, body.count < 100_000 {
-      var descriptor = pollfd(fd: fd, events: Int16(POLLIN | POLLHUP | POLLERR), revents: 0)
-      let available = poll(&descriptor, 1, 50)
-      if available == 0 { continue }
-      if available < 0 {
-        if errno == EINTR { continue }
-        throw SocketTestError.system(errno)
-      }
-      let count = recv(fd, &bytes, bytes.count, 0)
-      if count == 0 { return (String(decoding: body, as: UTF8.self), true) }
-      if count < 0 {
-        if errno == ECONNRESET { return (String(decoding: body, as: UTF8.self), true) }
-        throw SocketTestError.system(errno)
-      }
-      body.append(contentsOf: bytes.prefix(count))
+  try await withCheckedThrowingContinuation { continuation in
+    DispatchQueue.global(qos: .userInitiated).async {
+      continuation.resume(with: Result { try blockingLimitReceive(fd, timeout: timeout) })
     }
-    return (String(decoding: body, as: UTF8.self), false)
-  }.value
+  }
+}
+
+private func blockingLimitReceive(_ fd: Int32, timeout: TimeInterval) throws -> (
+  response: String, closed: Bool
+) {
+  let deadline = ProcessInfo.processInfo.systemUptime + timeout
+  var body = Data()
+  var bytes = [UInt8](repeating: 0, count: 4096)
+  while ProcessInfo.processInfo.systemUptime < deadline, body.count < 100_000 {
+    var descriptor = pollfd(fd: fd, events: Int16(POLLIN | POLLHUP | POLLERR), revents: 0)
+    let available = poll(&descriptor, 1, 50)
+    if available == 0 { continue }
+    if available < 0 {
+      if errno == EINTR { continue }
+      throw SocketTestError.system(errno)
+    }
+    let count = recv(fd, &bytes, bytes.count, 0)
+    if count == 0 { return (String(decoding: body, as: UTF8.self), true) }
+    if count < 0 {
+      if errno == ECONNRESET { return (String(decoding: body, as: UTF8.self), true) }
+      throw SocketTestError.system(errno)
+    }
+    body.append(contentsOf: bytes.prefix(count))
+  }
+  return (String(decoding: body, as: UTF8.self), false)
 }
 
 extension ConnectionLimitTests {
@@ -143,8 +151,10 @@ extension ConnectionLimitTests {
     let socket = try limitSocket(port: endpoint.port)
     defer { close(socket) }
     try limitSend(socket, "G")
-    let sender = Task {
+    let dripStartedAt = ContinuousClock.now
+    let sender = Task.detached {
       var sent = 0
+      var firstSendElapsed: Duration?
       for byte in "ET /v1/health HTTP/1.1\r\nHost: 127.0.0.1" {
         do {
           try await Task.sleep(for: .milliseconds(50))
@@ -153,13 +163,18 @@ extension ConnectionLimitTests {
         do {
           try limitSend(socket, String(byte))
           sent += 1
+          if firstSendElapsed == nil { firstSendElapsed = dripStartedAt.duration(to: .now) }
         } catch { break }
       }
-      return sent
+      return (sent: sent, firstSendElapsed: firstSendElapsed)
     }
     let result = try await limitReceive(socket, timeout: 1.5)
     sender.cancel()
-    #expect(await sender.value >= 2)
+    let drip = await sender.value
+    print(
+      "header drip diagnostics: firstSendElapsed=\(String(describing: drip.firstSendElapsed)) sent=\(drip.sent) elapsed=\(dripStartedAt.duration(to: .now))"
+    )
+    #expect(drip.sent >= 2)
     #expect(result.closed)
     #expect(result.response.isEmpty)
     #expect(await waitForUsage(bridge) { $0.connections == 0 && $0.scheduledDeadlines == 0 })
@@ -183,8 +198,10 @@ extension ConnectionLimitTests {
       socket,
       "POST /v1/sessions HTTP/1.1\r\nHost: 127.0.0.1:\(endpoint.port)\r\nAuthorization: Bearer \(credential.token)\r\nTransfer-Encoding: chunked\r\n\r\n1\r\nx\r\n"
     )
-    let sender = Task {
+    let dripStartedAt = ContinuousClock.now
+    let sender = Task.detached {
       var sent = 0
+      var firstSendElapsed: Duration?
       for _ in 0..<40 {
         do {
           try await Task.sleep(for: .milliseconds(50))
@@ -193,13 +210,18 @@ extension ConnectionLimitTests {
         do {
           try limitSend(socket, "1\r\nx\r\n")
           sent += 1
+          if firstSendElapsed == nil { firstSendElapsed = dripStartedAt.duration(to: .now) }
         } catch { break }
       }
-      return sent
+      return (sent: sent, firstSendElapsed: firstSendElapsed)
     }
     let result = try await limitReceive(socket, timeout: 1.5)
     sender.cancel()
-    #expect(await sender.value >= 2)
+    let drip = await sender.value
+    print(
+      "body drip diagnostics: firstSendElapsed=\(String(describing: drip.firstSendElapsed)) sent=\(drip.sent) elapsed=\(dripStartedAt.duration(to: .now))"
+    )
+    #expect(drip.sent >= 2)
     #expect(result.closed)
     #expect(result.response.isEmpty)
     #expect(
@@ -213,21 +235,18 @@ extension ConnectionLimitTests {
   {
     let directory = temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
+    // Observe admission/peer-close separately from short deadline expiry. A 250ms
+    // lifetime can expire before a busy executor observes an accepted socket.
     let bridge = LoopbackBridge(
       appVersion: "limits-test", discoveryDirectory: directory,
       vault: InMemoryTokenVault(),
       limits: BridgeRequestLimits(
         maximumConnections: 1,
-        headerTimeout: .milliseconds(250), bodyTimeout: .milliseconds(250),
-        overallTimeout: .seconds(2)))
+        headerTimeout: .seconds(10), bodyTimeout: .seconds(10),
+        overallTimeout: .seconds(20)))
     let credential = try await bridge.createConnection()
     let endpoint = try await bridge.start()
-    let openedAt = ContinuousClock.now
     let first = try limitSocket(port: endpoint.port)
-    let firstObserved = await bridge.resourceUsage()
-    print(
-      "capacity readiness first observation: elapsed=\(openedAt.duration(to: .now)) connections=\(firstObserved.connections) deadlines=\(firstObserved.scheduledDeadlines) work=\(firstObserved.outstandingWork)"
-    )
     #expect(await waitForUsage(bridge) { $0.connections == 1 && $0.scheduledDeadlines == 2 })
     let excess = try limitSocket(port: endpoint.port)
     #expect(try await limitReceive(excess, timeout: 1).closed)
@@ -235,24 +254,37 @@ extension ConnectionLimitTests {
     close(first)
     #expect(await waitForUsage(bridge) { $0.connections == 0 && $0.scheduledDeadlines == 0 })
     #expect(try await request(endpoint, token: credential.token).1.statusCode == 200)
-    let partial = try limitSocket(port: endpoint.port)
+    try await bridge.stop()
+
+    let deadlineBridge = LoopbackBridge(
+      appVersion: "limits-test", discoveryDirectory: directory,
+      vault: InMemoryTokenVault(),
+      limits: BridgeRequestLimits(
+        maximumConnections: 1,
+        headerTimeout: .milliseconds(250), bodyTimeout: .milliseconds(250),
+        overallTimeout: .seconds(2)))
+    let deadlineCredential = try await deadlineBridge.createConnection()
+    let deadlineEndpoint = try await deadlineBridge.start()
+    let partial = try limitSocket(port: deadlineEndpoint.port)
     defer { close(partial) }
     try limitSend(partial, "GET /v1/health HTTP/1.1\r\nH")
     #expect(try await limitReceive(partial, timeout: 1).closed)
-    #expect(await waitForUsage(bridge) { $0.connections == 0 && $0.scheduledDeadlines == 0 })
-    #expect(try await request(endpoint, token: credential.token).1.statusCode == 200)
-    try await bridge.stop()
-    let stopped = await bridge.resourceUsage()
+    #expect(
+      await waitForUsage(deadlineBridge) { $0.connections == 0 && $0.scheduledDeadlines == 0 })
+    #expect(
+      try await request(deadlineEndpoint, token: deadlineCredential.token).1.statusCode == 200)
+    try await deadlineBridge.stop()
+    let stopped = await deadlineBridge.resourceUsage()
     #expect(
       stopped.connections == 0 && stopped.scheduledDeadlines == 0 && stopped.outstandingWork == 0)
-    let restarted = try await bridge.start()
-    #expect(restarted.serverInstanceID != endpoint.serverInstanceID)
-    #expect(try await request(restarted, token: credential.token).1.statusCode == 200)
+    let restarted = try await deadlineBridge.start()
+    #expect(restarted.serverInstanceID != deadlineEndpoint.serverInstanceID)
+    #expect(try await request(restarted, token: deadlineCredential.token).1.statusCode == 200)
     #expect(
-      await waitForUsage(bridge) {
+      await waitForUsage(deadlineBridge) {
         $0.connections == 0 && $0.scheduledDeadlines == 0 && $0.outstandingWork == 0
       })
-    try await bridge.stop()
+    try await deadlineBridge.stop()
   }
 
   @Test func overallDeadlineBoundsStalledAuthAndWorkRemainsCappedAcrossRestart() async throws {
