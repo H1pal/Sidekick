@@ -1,6 +1,6 @@
 # ADR-001: 로컬 HTTP 서버 후보 검증
 
-최초 작성: 2026-10-21 · 갱신: 2026-10-24 · 상태: FlyingFox TCP 검증 탈락, SwiftNIO 채택·세션 API/IDEA 클라이언트 PR #21/#23 병합 · 대상: M0 DEV-03
+최초 작성: 2026-10-21 · 갱신: 2026-10-29 · 상태: FlyingFox TCP 검증 탈락, SwiftNIO 채택·세션 API/IDEA 클라이언트 PR #21/#23 병합 · 대상: M0 DEV-03
 
 ## 맥락과 최초 후보
 
@@ -59,12 +59,13 @@ PR #11 첫 단위의 엔드포인트는 인증된 GET `/v1/health`였다. 후속
 
 - [x] #14: 세션·heartbeat·snapshot·events, 소유권·등록 멱등성·stale/만료 구분·원자적 배치·재시작 검증과 develop 병합
 - [x] #15: PasswordSafe·안전한 discovery·loopback 클라이언트·응답 제한·오류 분류 검증과 develop 병합
-- [ ] #22: 서버 요청 시간 제한·동시 연결 상한 — 이슈 등록, 구현·검증 대기
-- [ ] #18/#19: 앱 시작·명시적 토큰 복사/폐기·연결 UI·IDEA 프로젝트 opt-in/JUnit 전송·실제 재연결/재동기화 — 구현·검증 중, 미병합
+- [x] #22: 서버 요청 deadline·동시 연결 상한 — PR #31 head `a19ddbd`, 로컬 Bridge 46개·원격 Swift 6.1.2 전체 106/106·독립 리뷰·push/PR CI 후 develop `5dafc241` 병합
+- [x] #18: 앱의 브리지 시작·연결 관리·프로젝트 상태 표시 — PR #26 develop `21556ee` 병합
+- [ ] #19: IDEA 프로젝트 opt-in·JUnit 전송 coordinator — PR #33 공식 IU-262 120/0/0/0·Verifier Compatible·CI 후 develop `683a79f` 병합. 이슈 #19는 실제 E2E 기준 때문에 OPEN이며 재연결/재동기화도 별도 검증
 - [ ] 결과 명령·SQLite 저장·보존 기간·실제 JUnit GUI 6개·정확한 결과 복귀
 - [ ] 최소 지원 macOS와 실제 앱/IDE E2E·라이선스 번들 포함
 
-라이브러리 API·클라이언트의 통과를 앱/IDE 연결 완료로 해석하지 않는다. develop 루트 앱은 아직 브리지를 시작하지 않으며 #18의 작성 중인 변경과 구분한다. 개발용 ad-hoc 패키지·strict codesign 검증은 Developer ID 서명·공증·실제 배포가 아니다.
+라이브러리 API·클라이언트의 통과를 실제 JUnit E2E 완료로 해석하지 않는다. develop 루트 앱은 병합된 #18로 브리지를 시작하며 #19 coordinator PR #33도 병합됐지만 이슈의 실제 E2E 완료는 별도다. #27의 실제 Zero RED·SDK/VirtualFile 중단, #29의 좁은 preference/panel 검사는 통과했지만 동일 14개 filter의 기존 focus assertion 두 개가 실패했다. 최신 develop 의존성을 통합한 뒤 저장/설정 전체 재검증이 남아 있다. #22의 제품 3개 파일은 동결 상태를 유지하고 스케줄 관측 테스트만 수정했다. #28의 검사 완료 판정 수정 후 루트 96/96과 #22 원격 106/106을 확인했으며 과거 조기 종료의 코드 0을 성공 근거로 재사용하지 않는다. 개발용 ad-hoc 패키지·strict codesign 검증은 Developer ID 서명·공증·실제 배포가 아니다.
 
 ## 공식 근거
 
