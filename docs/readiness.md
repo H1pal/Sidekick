@@ -1,12 +1,12 @@
 # 개발 준비 점검
 
-점검일: 2026-10-21 · 재개 갱신: 2026-10-24 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
+점검일: 2026-10-21 · 재개 갱신: 2026-10-29 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
 
 ## 판단
 
 M0 개발을 시작할 준비가 되어 있어 DEV-01의 첫 macOS 패널을 구현했다. 위치 계산 7개와 실제 AppKit 창 3개 테스트, 포맷 검사·빌드·개발용 앱 패키지 생성 및 실행이 통과했다. IDEA 연동과 정식 배포 준비는 후속 단계다. 패널의 수동 검증도 남아 있다. [검증 기록](verification/m0-panel.md)을 따른다.
 
-## 직접 확인한 환경
+## 초기 직접 확인한 환경 (2026-10-21)
 
 | 항목 | 확인 결과 | 근거 |
 | --- | --- | --- |
@@ -22,11 +22,11 @@ M0 개발을 시작할 준비가 되어 있어 DEV-01의 첫 macOS 패널을 구
 | Git | 최초 전용 저장소 없음 → 프로젝트 안에 생성, `codex/m0-panel`에서 작업 | 저장소 루트·커밋 기록 |
 | Notion 연결 | 초기 허브 404 이후 2026-10-24 재확인에서도 대상 워크스페이스 불일치, 외부 동기화 대기 | 부모의 `get_self` 재확인·이전 허브 fetch |
 
-설치된 버전은 지원 대상의 실측 후보이며 검증 완료된 지원표가 아니다. IDEA 2026.2에서 실행하는 플러그인의 Java 목표는 번들 JBR·SDK 요구사항에 맞춰 검증한다. 시스템 기본 JDK 26을 그대로 빌드 목표로 사용하지 않는다.
+위 표는 초기 실측이다. 2026-10-28 일상용 IDEA는 IU-263.7307.44이며 공식 검증 대상은 IU-262.10315.125다. 263의 정식 지원을 확정한 것이 아니다. 설치된 버전은 지원 대상의 실측 후보이며 검증 완료된 지원표가 아니다. IDEA 2026.2에서 실행하는 플러그인의 Java 목표는 번들 JBR·SDK 요구사항에 맞춰 검증한다. 시스템 기본 JDK 26을 그대로 빌드 목표로 사용하지 않는다.
 
 ## 보충하는 준비
 
-1. 프로젝트 디렉터리에 전용 Git 저장소를 생성했다. 변경은 `codex/m0-panel` 브랜치에 기록한다.
+1. 프로젝트 디렉터리에 전용 Git 저장소를 생성하고 초기에 `codex/m0-panel`에서 작업했다. 갱신 snapshot의 루트는 원본·기존 refs를 보존한 `develop` `683a79f`이며 #32 문서는 별도 worktree에서 작성한다.
 2. `apps/macos`의 SwiftPM과 `scripts/check.sh`, `scripts/package-dev.sh`를 준비했다. 첫 패널은 외부 패키지 없이 AppKit·SwiftUI로 구현했다.
 3. 위치 계산의 경계 조건과 실제 AppKit의 포커스·표시/숨김·복구를 자동 테스트했다. 수동 검증과 최소 OS 검증은 별도 작업으로 남겼다.
 4. Notion 문서 대신 사용할 근거를 명시한다. 2026-10-19 검증한 내보내기 파일과 기존 프로젝트 문서를 이번 계획의 기준으로 삼는다. 최신 Notion과의 대조·업데이트는 SideKick 워크스페이스 연결 후 수행한다.
@@ -46,17 +46,23 @@ PR #4/#5/#7에 이어 브리지 첫 단위 [PR #11](https://github.com/H1pal/Sid
 
 [#15 클라이언트 / PR #23](https://github.com/H1pal/Sidekick/pull/23)은 head `a925af8`의 push/PR CI 6개와 독립 리뷰 후 develop `db74784`로 병합했다. PasswordSafe·discovery 보안 검사, 프록시·redirect 없는 고정 loopback 전송, 64KiB 요청/응답 상한, 시간 제한·취소·재연결용 오류 분류를 구현했다. Kotlin 84개(기존 47+transport 34+공통 fixture 소비자 3)는 설치 SDK·공식 SDK에서 모두 실패/오류/skip 0이었다. Plugin Verifier는 Compatible(IU-262.10315.125)이다. 최종 fixture-only 변경 뒤 설치 SDK Verifier는 재실행했고, 공식 SDK Verifier는 제품 소스 6개 SHA·빌드 설정이 불변인 근거로 직전 결과를 사용했다. 모든 검사를 마지막 head에서 새로 실행했다고 표현하지 않는다.
 
-원본 소스·Git과 기존 main/codex 브랜치·영구 백업을 보존한 뒤 루트를 `develop` `db74784`까지 ff-only 동기화했다. 실제 루트의 Swift 74개·Kotlin 84개·앱/플러그인 빌드·개발용 패키지·strict codesign과 clean 상태를 확인했다. 증거는 `.sidekick-backups/recovery-20261022T102326Z/root-client15-result.json`과 `root-client15-verification.md`다. 앱 연결·프로젝트 상태 [#18](https://github.com/H1pal/Sidekick/issues/18), IDEA 연결 설정·JUnit 전송 coordinator [#19](https://github.com/H1pal/Sidekick/issues/19)는 별도 worktree에서 구현·검증 중이며 미동결·미병합이다. 기존 자동 검사·Verifier·플러그인 로딩을 실제 JUnit GUI 6개·결과 복귀 완료로 해석하지 않는다.
+당시 `db74784` 루트의 Swift 74개·Kotlin 84개·빌드/개발용 패키지·strict codesign 결과는 `root-client15-result.json`과 실행 기록에 이력으로 보존한다. 후속 #18/PR #26은 `21556ee`, #28/PR #30은 `4d7a6f4`, #22/PR #31은 `5dafc241`로 병합했고 갱신 snapshot(2026-10-29 07:42 KST)의 루트는 `develop` `683a79f` clean이다. 이 HEAD의 제품 검사를 새로 실행한 결과가 아니다. `root-swift28-result.json`은 `4d7a6f4`에서 96/96 완료를 기록한다. 실행 중이던 사용자 앱 번들은 보존했으며 이 루트 검사에서 새 패키지·번들 smoke를 실행한 것으로 기록하지 않는다.
 
-사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소·기본 브랜치 `main`을 확인했다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정과 원격 main의 기존 LICENSE를 유지한다. develop 통합은 시작했으며 정식 릴리스 게이트·게시 검증은 남아 있다.
+#22 head `a19ddbd`의 로컬 Bridge 46개와 원격 Swift 6.1.2의 106/106 고유 테스트(UI 21+Core 39+Bridge 46), 100 cases·1 complete run을 확인했다. 제품 3개 파일은 동결 상태를 유지하고 스케줄 관측 테스트만 수정했다. 최종 push `40690562459`·PR `40690970161`은 각각 CI 3개 GREEN 후 병합했다. 원격 결과와 최신 루트에서 재실행한 결과를 구분한다.
+
+#19/PR #33은 head `b110aa8f9b8300ecbab6c7659c19cc995174bb51`를 CI 통과 후 develop `683a79fa13043592c252e7c8dbf722f04d49707d`로 병합했다. 실제 E2E 기준 때문에 이슈 #19는 OPEN으로 유지한다. 공식 IU-262.10315.125에서 Kotlin 120/0/0/0과 Verifier Compatible을 확인했다. 제품 10개 파일은 불변이며 테스트 1개만 스케줄 관측을 수정했다. push `40691681318`은 3개 SUCCESS, PR `40691813312`도 마지막 plugin 완료 후 3개 SUCCESS를 확인했다. PR macOS 로그는 106/106·100 cases·1 run이며 원격 Kotlin test/buildPlugin 실행 확인과 공식 SDK 로컬 XML 120개 근거는 구분한다. #27은 native Pass 뒤 fixture SDK/VirtualFile 오류로 Fail 진입 전에 중단됐으며 이전 actualZero RED도 미해결이다. 후속 공개 VFS refresh·명시적 NO_LOCK 보완은 compile GREEN이며 handoff JSON을 확인했다. actual Zero·동시 실행·정확 탭은 재검증 전이다. 자동 검사·Verifier를 실제 JUnit GUI 6개·정확한 결과 복귀 완료로 해석하지 않는다.
+
+#29는 SQLite·세션·TCP 후속 15개와 Core 2개 GREEN이다. 초기 선택 복원 RED 뒤 `lastState != nil` 좁은 수정을 거쳐 새 preference 5개·panel 2개가 통과했다. 그러나 같은 14개 filter는 기존 AppIntegration 포커스 테스트의 assertion 두 개가 실패해 전체 GREEN이 아니다. 옛 base `e691373`에 #28 async host가 없어 worker 쓰기를 동결하고 Git 담당이 최신 develop을 일반 merge한 뒤 재검증할 예정이다. 미동결·미병합 범위의 전체 저장·설정 복구 완료로 표시하지 않는다. 10월 28일 소실된 worktree의 Git registry/objects를 복원한 뒤 미커밋 #29 18개·#27 7개 파일을 성공한 rollout 쓰기 결과에서 제한된 AST 해석으로 데이터 복구했다. backup 파일 SHA는 모두 일치했고 과거 shell/Python 명령 전체를 실행하지 않았다. 상세 manifest·로그는 [실행 기록](../tasks/execution-log.md)에 둔다.
+
+사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소를 확인했다. 원격 기본 브랜치는 현재 `develop`이며 production 역할은 `main`으로 유지한다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정과 원격 main의 기존 LICENSE를 유지한다. develop 통합은 시작했으며 정식 릴리스 게이트·게시 검증은 남아 있다.
 
 샌드박스 밖의 `security find-identity` 재검증에서 유효 Apple Development 인증서 1개를 확인했다. Developer ID Application 인증서는 없으며 정식 배포용 Developer ID·공증 준비는 대기 상태다. 초기 0개 결과를 모든 Apple 인증서 부재로 해석하지 않는다. Sidekick 이름·자작 기본 캐릭터 사용 허용도 사용자 답변 대기다. 원격 `main`의 기존 MIT 라이선스는 보존한다. 이 확인과 독립적인 로컬 개발은 계속한다.
 
 ## 이후에 필요한 준비
 
 - DEV-02: 병합된 플러그인의 실제 JUnit GUI 6개 시나리오·정확한 결과 복귀 검증
-- DEV-03: 병합된 세션 API·IDEA 클라이언트를 앱/IDE에 연결(#18/#19), 실제 토큰 폐기·재연결·재동기화 검증. 서버 요청 시간 제한·동시 연결 상한(#22)과 명령은 후속
-- M1: 병합된 OpenAPI·fixture·Swift/Kotlin 계약과 서버 snapshot을 실제 연결에 통합, SQLite 저장·보존 기간·마이그레이션·결과 명령 구현
+- DEV-03: 병합된 #18/#19/#22의 실제 JUnit·토큰 폐기·재연결·재동기화·명령 E2E 검증
+- M1: #29 최신 develop 의존성 통합 후 포커스 경계 재검증·전체 검사·리뷰·CI·병합, 실제 연결·결과 명령 구현
 - M2: 최소 지원 OS 테스트 장비, 다중 모니터·전체 화면·VoiceOver·장시간 사용 검증
 - M3: GitHub 저장소/권한, Apple 인증서/공증 계정, 최종 ID·라이선스·게시 위치
 
