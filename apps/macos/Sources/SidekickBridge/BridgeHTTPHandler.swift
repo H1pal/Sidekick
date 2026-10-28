@@ -19,14 +19,79 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
   private var ended = false
   private var responding = false
   private var authentication: Task<Void, Never>?
+  private let limits: BridgeRequestLimits
+  private let connections: NIOLoopBound<BridgeConnectionBudget>
+  private let workBudget: BridgeWorkBudget
+  private let acceptedAt: NIODeadline
+  private let beforeResponse: (@Sendable () async -> Void)?
+  private var workLease: BridgeWorkLease?
+  private var closed = false
+  private var deadlinesStarted = false
+  private enum Deadline: Hashable { case header, body, overall }
+  private var deadlines: [Deadline: Scheduled<Void>] = [:]
 
-  init(admission: RequestAdmission, store: SessionStore) {
+  init(
+    admission: RequestAdmission, store: SessionStore, limits: BridgeRequestLimits,
+    connections: NIOLoopBound<BridgeConnectionBudget>, workBudget: BridgeWorkBudget,
+    acceptedAt: NIODeadline, beforeResponse: (@Sendable () async -> Void)?
+  ) {
     self.admission = admission
     self.store = store
+    self.limits = limits
+    self.connections = connections
+    self.workBudget = workBudget
+    self.acceptedAt = acceptedAt
+    self.beforeResponse = beforeResponse
+  }
+
+  func handlerAdded(context: ChannelHandlerContext) {
+    if context.channel.isActive { startDeadlines(context) }
+  }
+  func channelActive(context: ChannelHandlerContext) {
+    startDeadlines(context)
+    context.fireChannelActive()
+  }
+  private func startDeadlines(_ context: ChannelHandlerContext) {
+    guard !deadlinesStarted, !closed else { return }
+    deadlinesStarted = true
+    arm(.header, at: acceptedAt + limits.headerTimeout, context: context)
+    arm(.overall, at: acceptedAt + limits.overallTimeout, context: context)
+  }
+  private func arm(_ deadline: Deadline, at time: NIODeadline, context: ChannelHandlerContext) {
+    guard deadlines[deadline] == nil, !closed else { return }
+    let bound = NIOLoopBound((self, context), eventLoop: context.eventLoop)
+    connections.value.deadlineAdded()
+    deadlines[deadline] = context.eventLoop.scheduleTask(deadline: time) {
+      let (handler, context) = bound.value
+      guard handler.deadlines.removeValue(forKey: deadline) != nil else { return }
+      handler.connections.value.deadlineRemoved()
+      guard !handler.closed else { return }
+      handler.closeForLimit(context)
+    }
+  }
+  private func cancel(_ deadline: Deadline) {
+    guard let scheduled = deadlines.removeValue(forKey: deadline) else { return }
+    connections.value.deadlineRemoved()
+    scheduled.cancel()
+  }
+  private func cleanUp() {
+    closed = true
+    for deadline in Array(deadlines.keys) { cancel(deadline) }
+    authentication?.cancel()
+    route?.cancel()
+    authentication = nil
+    route = nil
+    // A task still awaiting a non-cooperative dependency retains its own lease.
+    workLease = nil
+  }
+  private func closeForLimit(_ context: ChannelHandlerContext) {
+    guard !closed else { return }
+    cleanUp()
+    context.close(promise: nil)
   }
 
   func channelRead(context: ChannelHandlerContext, data: NIOAny) {
-    guard !responding, !routing else { return }
+    guard !closed, !responding, !routing else { return }
     switch unwrapInboundIn(data) {
     case .head(let head):
       guard self.head == nil else {
@@ -34,6 +99,12 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
         return
       }
       self.head = head
+      cancel(.header)
+      guard let lease = workBudget.acquire() else {
+        closeForLimit(context)
+        return
+      }
+      workLease = lease
       // Stop further reads while the vault authorizes; already decoded body parts stay bounded below.
       let channel = context.channel
       channel.setOption(ChannelOptions.autoRead, value: false).whenFailure { _ in
@@ -45,10 +116,13 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
       let loop = context.eventLoop
       let admission = self.admission
       authentication = Task {
+        defer { withExtendedLifetime(lease) {} }
+        guard !Task.isCancelled else { return }
         let result = await admission.admit(authorization: value)
+        guard !Task.isCancelled, channel.isActive else { return }
         loop.execute {
           let (handler, context) = bound.value
-          guard context.channel.isActive, !handler.responding else { return }
+          guard context.channel.isActive, !handler.closed, !handler.responding else { return }
           handler.didAuthenticate(result, context: context)
         }
       }
@@ -61,6 +135,7 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
       body.append(contentsOf: buffer.readBytes(length: buffer.readableBytes) ?? [])
     case .end:
       ended = true
+      cancel(.body)
       if authorized { finish(context) }
     }
   }
@@ -96,6 +171,7 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
     if ended {
       finish(context)
     } else {
+      arm(.body, at: .now() + limits.bodyTimeout, context: context)
       let channel = context.channel
       channel.setOption(ChannelOptions.autoRead, value: true).whenFailure { _ in
         channel.close(promise: nil)
@@ -104,7 +180,7 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
   }
 
   private func finish(_ context: ChannelHandlerContext) {
-    guard let head, let connectorID, !routing else { return }
+    guard let head, let connectorID, let lease = workLease, !closed, !routing else { return }
     routing = true
     let request = BridgeAPIRequest(
       connectorID: connectorID, method: head.method.rawValue, path: head.uri,
@@ -113,13 +189,18 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
     let bound = NIOLoopBound((self, context), eventLoop: context.eventLoop)
     let loop = context.eventLoop
     let store = self.store
+    let channel = context.channel
+    let beforeResponse = self.beforeResponse
     route = Task {
+      defer { withExtendedLifetime(lease) {} }
       guard !Task.isCancelled else { return }
+      if let beforeResponse { await beforeResponse() }
+      guard !Task.isCancelled, channel.isActive else { return }
       let response = await store.respond(to: request)
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled, channel.isActive else { return }
       loop.execute {
         let (handler, context) = bound.value
-        guard context.channel.isActive, !handler.responding else { return }
+        guard context.channel.isActive, !handler.closed, !handler.responding else { return }
         handler.send(
           HTTPResponseStatus(statusCode: response.status), data: response.body, context: context)
       }
@@ -148,8 +229,10 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
     _ status: HTTPResponseStatus, data: Data, context: ChannelHandlerContext,
     retryAfter: Bool = false
   ) {
-    guard !responding else { return }
+    guard !closed, !responding else { return }
     responding = true
+    cancel(.header)
+    cancel(.body)
     var headers = HTTPHeaders([("Connection", "close"), ("Cache-Control", "no-store")])
     if status != .noContent {
       headers.add(name: "Content-Type", value: "application/json")
@@ -173,10 +256,10 @@ final class BridgeHTTPHandler: ChannelInboundHandler {
   }
 
   func channelInactive(context: ChannelHandlerContext) {
-    authentication?.cancel()
-    route?.cancel()
+    cleanUp()
     context.fireChannelInactive()
   }
+  func handlerRemoved(context: ChannelHandlerContext) { cleanUp() }
   func errorCaught(context: ChannelHandlerContext, error: Error) {
     fail(.badRequest, "INVALID_REQUEST", context)
   }

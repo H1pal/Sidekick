@@ -2,11 +2,16 @@
     <id>dev.sidekick.ide</id>
     <name>Sidekick Dev</name>
     <vendor>Sidekick Development</vendor>
-    <description>Local JUnit observation prototype. No server connection is configured.</description>
+    <description>Explicitly opt in to share local JUnit status with the Sidekick companion. Result navigation remains an explicit diagnostic action.</description>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
     <depends>JUnit</depends>
     <depends>intellij.testRunner.plugin</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="dev.sidekick.intellij.BridgeProjectStartup"/>
+        <projectConfigurable id="dev.sidekick.connection" displayName="Sidekick" parentId="tools"
+                             instance="dev.sidekick.intellij.BridgeSettingsConfigurable"/>
+    </extensions>
     <projectListeners>
         <listener class="dev.sidekick.intellij.JUnitExecutionListener" topic="com.intellij.execution.ExecutionListener"/>
         <listener class="dev.sidekick.intellij.JUnitTestListener" topic="com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener"/>
