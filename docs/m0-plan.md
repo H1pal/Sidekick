@@ -1,6 +1,6 @@
 # M0 기술 검증 계획
 
-작성일: 2026-10-18 · 갱신: 2026-10-24 · 상태: DEV-01 자동 검증 완료·수동 대기. 세션 API·IDEA 클라이언트 develop 병합, 앱/IDE 연결 구현 중·실제 GUI 검증 대기
+작성일: 2026-10-18 · 갱신: 2026-10-29 · 상태: 앱 연결·서버 deadline/cap 병합, coordinator 병합·실제 E2E 이슈 OPEN. 실제 JUnit·저장/설정·수동 검증 진행 중
 
 출처: [개발 로드맵](https://app.notion.com/p/3fd925cab09c8124a33ed2ff2432382d), [기능 명세](https://app.notion.com/p/3fd925cab09c815ebca6ef6e433d5896), [아키텍처](https://app.notion.com/p/3fd925cab09c812095bbe5bf6b56315f).
 
@@ -32,7 +32,7 @@ DEV-02의 여섯 시나리오는 기존 로드맵의 “6개 상태 시나리오
 
 ## 구조 제안
 
-`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5, 인증된 브리지 첫 단위는 PR #11로 develop에 병합됐다. 후속 PR #21은 등록·heartbeat·snapshot·events를, PR #23은 PasswordSafe·HTTP 클라이언트를 제공한다. 원본 폴더는 소스·Git·기존 브랜치를 보존하고 develop `db74784`까지 ff-only 동기화했다. 실제 루트 Swift 74개·Kotlin 84개·빌드·개발용 패키지·strict codesign 통과 근거는 [실행 기록](../tasks/execution-log.md)을 따른다. 앱 연결/상태 표시(#18)·IDEA 연결/JUnit 전송(#19)은 구현·검증 중이며 미병합이다. 실제 JUnit GUI·정확한 결과 복귀·결과 명령·SQLite 저장은 남아 있다. `scripts/release/`는 후속 계획 경로다.
+`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5, 인증된 브리지 첫 단위는 PR #11로 develop에 병합됐다. 후속 PR #21은 등록·heartbeat·snapshot·events를, PR #23은 PasswordSafe·HTTP 클라이언트를 제공한다. 이후 #18/PR #26·#28/PR #30·#22/PR #31을 병합했고 갱신 snapshot의 루트는 develop `683a79f` clean이며 이 HEAD에서 새 제품 검사를 실행한 것은 아니다. #28의 루트 96/96과 #22의 원격 Swift 6.1.2 106/106 완료 근거는 [실행 기록](../tasks/execution-log.md)을 따른다. #19/PR #33은 공식 IU-262에서 120/0/0/0·Verifier Compatible 후 CI 통과 후 develop `683a79f`로 병합됐다. 이슈 #19는 실제 E2E 기준이 남아 OPEN이다. #27은 Pass 뒤 SDK/VirtualFile 오류로 중단됐고 Zero RED가 남아 있다. 후속 VFS refresh 보완 compile GREEN은 실제 실행 재검증과 구분한다. #29는 저장/TCP 15개+Core 2개 GREEN이며 선택 복원 수정 뒤 preference 5개·신규 panel 2개도 통과했다. 같은 14개 filter의 기존 focus assertion 두 개는 실패했고, 옛 base에 #28 async host가 없어 최신 develop 일반 merge 후 전체 재검증 전이다. 실제 JUnit GUI·정확한 결과 복귀·결과 명령·SQLite 저장은 남아 있다. `scripts/release/`는 후속 계획 경로다.
 
 ```text
 apps/macos/             macOS 앱
@@ -47,6 +47,8 @@ scripts/release/       배포 자동화
 기존 아키텍처의 기술 후보는 macOS의 Swift·SwiftUI·AppKit과 IDEA의 Kotlin·IntelliJ Platform SDK다. 로컬 HTTP 서버의 최초 후보 FlyingFox 0.27.1은 TCP 검사에서 탈락했다. [SwiftNIO 2.104.0](adr/001-local-http-server.md)을 브리지 첫 단위에 채택해 PR #11로 병합했다. 로컬과 원격 Swift 6.1.2에서 Core 35개+AppKit 3개+Bridge 15개, 총 53개 테스트와 개발용 패키지 검증을 통과했다. 실제 앱/플러그인 통합과 최소 지원 OS 검증을 뜻하지 않는다.
 
 ## 현재 검증 결과
+
+2026-10-28 #22의 최신 원격 결과는 106개 고유 테스트·100 parameterized cases·완료 run 1개다. 종료 코드 0뿐 아니라 발견·완료 수와 완료 run을 확인한다. 일상용 IDEA는 IU-263.7307.44이나 공식 검증은 IU-262.10315.125를 유지하며 263 지원 완료를 주장하지 않는다. #27의 실제 여섯 시나리오·동시 실행·정확 탭 복귀, #29 저장/설정 전체 검증은 미완료다.
 
 위치 계산 7개와 실제 AppKit 창 3개 테스트가 통과했다. 전면 앱 유지, 숨김 후 재표시, 화면 밖 위치에서 복구를 자동 검증했고 개발용 앱 패키지를 생성·실행했다. 메뉴 항목은 구현했으며 실제 메뉴 클릭과 드래그·전체 화면·모니터 제거·VoiceOver는 수동 확인이 남아 있다. [검증 기록](verification/m0-panel.md)을 따른다.
 
