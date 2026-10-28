@@ -1,6 +1,6 @@
 # 개발 준비 점검
 
-점검일: 2026-10-21 · 재개 갱신: 2026-10-22 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
+점검일: 2026-10-21 · 재개 갱신: 2026-10-24 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
 
 ## 판단
 
@@ -20,7 +20,7 @@ M0 개발을 시작할 준비가 되어 있어 DEV-01의 첫 macOS 패널을 구
 | 별도 JDK | 17·21·23·25·26 설치 | `java_home -V` |
 | 점검 시작 시 프로젝트 | README·M0 계획·스킬만 존재 | 최초 폴더와 파일 목록 |
 | Git | 최초 전용 저장소 없음 → 프로젝트 안에 생성, `codex/m0-panel`에서 작업 | 저장소 루트·커밋 기록 |
-| Notion 연결 | 이전 계정/워크스페이스 연결, 새 문서 404 | `get_self`·허브 fetch |
+| Notion 연결 | 초기 허브 404 이후 2026-10-24 재확인에서도 대상 워크스페이스 불일치, 외부 동기화 대기 | 부모의 `get_self` 재확인·이전 허브 fetch |
 
 설치된 버전은 지원 대상의 실측 후보이며 검증 완료된 지원표가 아니다. IDEA 2026.2에서 실행하는 플러그인의 Java 목표는 번들 JBR·SDK 요구사항에 맞춰 검증한다. 시스템 기본 JDK 26을 그대로 빌드 목표로 사용하지 않는다.
 
@@ -40,11 +40,13 @@ M0의 기술 선택은 향후 최종 UI를 고정하는 결정이 아니다. 공
 
 ## 연속 실행과 배포 준비
 
-PR #4/#5/#7에 이어 브리지 [PR #11](https://github.com/H1pal/Sidekick/pull/11)을 develop `78be765`로 병합했다. SwiftNIO 2.104.0·swift-collections 1.2.1을 고정한 health·인증·Keychain·discovery 라이브러리에서 로컬과 원격 Swift 6.1.2의 Core 35개+AppKit 3개+Bridge 15개, 총 53개 테스트와 개발용 패키지 검증이 통과했다. 첫 패널은 브리지를 시작하지 않는다. 세션·이벤트·명령·PasswordSafe·앱/IDE 통합은 후속 단계다.
+PR #4/#5/#7에 이어 브리지 첫 단위 [PR #11](https://github.com/H1pal/Sidekick/pull/11), Gregorian 수정 [PR #17](https://github.com/H1pal/Sidekick/pull/17), Kotlin wire 계약 [PR #13](https://github.com/H1pal/Sidekick/pull/13)을 병합했다. 이 단계의 Swift 53개·57개와 Kotlin 47개 결과는 당시 근거로 [실행 기록](../tasks/execution-log.md)에 보존한다. SwiftNIO 2.104.0·swift-collections 1.2.1을 고정했고 최소 지원 OS의 실제 검증은 남아 있다.
 
-[#8](https://github.com/H1pal/Sidekick/issues/8)의 Kotlin wire 계약은 공통 fixture 7개를 소비하며 로컬 47개 테스트·Plugin Verifier Compatible·공식 IDEA SDK 검증을 통과했다. [PR #13](https://github.com/H1pal/Sidekick/pull/13)은 #12의 Gregorian 수정 [PR #17](https://github.com/H1pal/Sidekick/pull/17)을 일반 merge한 head `2757f72`에서 양쪽 호환 검사·원격 CI·독립 리뷰를 통과해 `debdbe3`로 병합했다. #12는 `5c6a46e`로 먼저 병합됐고 통합 Core 39개+AppKit 3개+Bridge 15개, 총 57개 검사를 통과했다. 이전 13개 브리지 테스트 기록은 당시 이력으로 보존하고 새 검증 결과와 구분한다.
+[#14 세션·이벤트 API / PR #21](https://github.com/H1pal/Sidekick/pull/21)은 develop `d2a1360`으로 병합했다. 실제 TCP에서 등록 멱등성·heartbeat·snapshot·events, 연결별 소유권·원자적 갱신·중복·오류·재시작 410·토큰 폐기 401을 검증했다. 45초 stale 표시는 세션 만료와 구분하고 heartbeat로 복구한다. latest-finish 식별자는 서버 인스턴스별로 실제 수신·수용한 종료 순서를 유지한다. 공통 OpenAPI 3.1 문서·스키마 19개·fixture 10개 검사와 Swift 74개(Core 39+AppKit 3+Bridge 32)가 통과했다.
 
-원본 소스·Git과 기존 main/codex 브랜치를 영구 백업·보존한 뒤 `develop` `debdbe3`까지 ff-only 동기화했다. 실제 루트의 Swift 57개·플러그인 47개·개발용 패키지·서명 검증과 clean 상태를 재확인했다. #14 세션 API와 #15 IDEA 클라이언트는 구현 중이다. 기존 자동 검사와 Verifier·플러그인 로딩을 실제 JUnit GUI 6개·결과 복귀 검증으로 해석하지 않는다. [연속 실행 계획](../tasks/continuous-plan.md)과 [실행 기록](../tasks/execution-log.md)에 완료 증거와 남은 검증을 구분한다.
+[#15 클라이언트 / PR #23](https://github.com/H1pal/Sidekick/pull/23)은 head `a925af8`의 push/PR CI 6개와 독립 리뷰 후 develop `db74784`로 병합했다. PasswordSafe·discovery 보안 검사, 프록시·redirect 없는 고정 loopback 전송, 64KiB 요청/응답 상한, 시간 제한·취소·재연결용 오류 분류를 구현했다. Kotlin 84개(기존 47+transport 34+공통 fixture 소비자 3)는 설치 SDK·공식 SDK에서 모두 실패/오류/skip 0이었다. Plugin Verifier는 Compatible(IU-262.10315.125)이다. 최종 fixture-only 변경 뒤 설치 SDK Verifier는 재실행했고, 공식 SDK Verifier는 제품 소스 6개 SHA·빌드 설정이 불변인 근거로 직전 결과를 사용했다. 모든 검사를 마지막 head에서 새로 실행했다고 표현하지 않는다.
+
+원본 소스·Git과 기존 main/codex 브랜치·영구 백업을 보존한 뒤 루트를 `develop` `db74784`까지 ff-only 동기화했다. 실제 루트의 Swift 74개·Kotlin 84개·앱/플러그인 빌드·개발용 패키지·strict codesign과 clean 상태를 확인했다. 증거는 `.sidekick-backups/recovery-20261022T102326Z/root-client15-result.json`과 `root-client15-verification.md`다. 앱 연결·프로젝트 상태 [#18](https://github.com/H1pal/Sidekick/issues/18), IDEA 연결 설정·JUnit 전송 coordinator [#19](https://github.com/H1pal/Sidekick/issues/19)는 별도 worktree에서 구현·검증 중이며 미동결·미병합이다. 기존 자동 검사·Verifier·플러그인 로딩을 실제 JUnit GUI 6개·결과 복귀 완료로 해석하지 않는다.
 
 사용자가 배포 대상으로 H1pal/Sidekick을 지정했다. 부모가 샌드박스 밖에서 H1pal 인증 정상·기존 PRIVATE 저장소·기본 브랜치 `main`을 확인했다. 제한된 샌드박스에서 나온 초기 인증 실패는 실제 인증 장애로 취급하지 않는다. 비공개 설정과 원격 main의 기존 LICENSE를 유지한다. develop 통합은 시작했으며 정식 릴리스 게이트·게시 검증은 남아 있다.
 
@@ -53,8 +55,8 @@ PR #4/#5/#7에 이어 브리지 [PR #11](https://github.com/H1pal/Sidekick/pull/
 ## 이후에 필요한 준비
 
 - DEV-02: 병합된 플러그인의 실제 JUnit GUI 6개 시나리오·정확한 결과 복귀 검증
-- DEV-03: SwiftNIO 브리지 첫 단위 병합 후 세션·이벤트·명령·PasswordSafe·앱/IDE 통합, 요청 시간 제한·동시 연결 상한 검증
-- M1: 공통 OpenAPI와 fixture, Swift·Kotlin 계약 테스트, 저장 스키마·마이그레이션
+- DEV-03: 병합된 세션 API·IDEA 클라이언트를 앱/IDE에 연결(#18/#19), 실제 토큰 폐기·재연결·재동기화 검증. 서버 요청 시간 제한·동시 연결 상한(#22)과 명령은 후속
+- M1: 병합된 OpenAPI·fixture·Swift/Kotlin 계약과 서버 snapshot을 실제 연결에 통합, SQLite 저장·보존 기간·마이그레이션·결과 명령 구현
 - M2: 최소 지원 OS 테스트 장비, 다중 모니터·전체 화면·VoiceOver·장시간 사용 검증
 - M3: GitHub 저장소/권한, Apple 인증서/공증 계정, 최종 ID·라이선스·게시 위치
 

@@ -59,6 +59,8 @@ jobs:
           uname -m
           xcodebuild -version
           swift --version
+      - name: Verify the fail-closed Swift completion gate
+        run: python3 -B -m unittest discover -s scripts/tests -p 'test_swift_completion.py'
       - name: Lint, test real AppKit windows, and build
         run: ./scripts/check.sh
       - name: Package and verify development app

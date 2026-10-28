@@ -10,6 +10,23 @@ class BridgeProtocolTest {
     private val health = """{"protocol_version":1,"server_instance_id":"$server","app_version":"0.1"}"""
     private val session = """{"session_id":"60000000-0000-4000-8000-000000000001","connector_id":"70000000-0000-4000-8000-000000000001","server_instance_id":"$server","heartbeat_interval_seconds":15,"stale_after_seconds":45}"""
 
+    @Test fun `shared health fixture decodes to the agreed server identity`() {
+        assertEquals(BridgeHealth(1, UUID.fromString(server), "0.1-test"), BridgeJson.health(fixture("health")))
+    }
+
+    @Test fun `registration encoding matches the shared request fixture`() {
+        val registration = BridgeRegistration(UUID.fromString("80000000-0000-4000-8000-000000000001"),
+            "0.1-test", "261.1", capabilities = listOf(BridgeCapability.JUNIT_STATUS, BridgeCapability.OPEN_RUN_RESULT))
+        assertEquals(JsonParser.parseString(fixture("session-register-request")),
+            JsonParser.parseString(BridgeJson.registration(registration)))
+    }
+
+    @Test fun `shared registration response fixture decodes all session lease fields`() {
+        val expected = BridgeSession(UUID.fromString("60000000-0000-4000-8000-000000000001"),
+            UUID.fromString("70000000-0000-4000-8000-000000000001"), UUID.fromString(server), 15, 45)
+        assertEquals(expected, BridgeJson.session(fixture("session-register-response")))
+    }
+
     @Test fun `health requires exact primitive types valid UUID and scalar text`() {
         for (source in listOf("", "{", "[]", "null", "{'protocol_version':1}", health + " {}", health.replace("1,", "\"1\","),
             health.replace("1,", "true,"), health.replace(server, "1-1-1-1-1"), health.replace("\"0.1\"", "null"),
@@ -65,6 +82,10 @@ class BridgeProtocolTest {
             assertNull(BridgeRetry.error(429, body("RATE_LIMITED"), invalid).retryAfterSeconds)
         }
     }
+
+    private fun fixture(name: String): String = checkNotNull(javaClass.getResourceAsStream("/$name.json")) {
+        "Missing shared contract fixture: $name"
+    }.use { BridgeJson.utf8(it.readBytes()) }
 
     private fun failure(action: () -> Any): BridgeClientException = assertThrows(BridgeClientException::class.java) { action() }
 }

@@ -108,6 +108,7 @@ actor SessionStore {
     return BridgeState(
       serverInstanceID: instanceID, stopped: stopped,
       latestAcceptedFinishByProject: latestAcceptedFinishByProject,
+      runOwnerSessionIDs: runOwners.mapValues(\.sessionID),
       sessions: sessions.map { id, session in
         BridgeSessionState(
           sessionID: id, connectorID: session.reducer.connectorID,

@@ -3,7 +3,7 @@ import NIOCore
 import NIOHTTP1
 import NIOPosix
 
-/// A library-only bridge. The application owns the eventual UI and startup integration.
+/// The application owns startup, shutdown and explicit credential presentation.
 public actor LoopbackBridge {
   private let appVersion: String
   private let discovery: EndpointDiscovery
@@ -90,10 +90,14 @@ public actor LoopbackBridge {
     try discovery.remove(ifOwnedBy: endpoint.serverInstanceID)
   }
 
-  /// The only token-bearing result is for a future explicit UI copy action.
-  func createConnection() async throws -> ConnectionCredential {
+  /// The only token-bearing result is for an explicit UI create/copy action.
+  public func createConnection() async throws -> ConnectionCredential {
     try await admission.createConnection()
   }
+  public func connections() async throws -> [ConnectionMetadata] {
+    try await admission.connections()
+  }
+
   public func revokeConnection(_ connectorID: UUID) async throws {
     // Block state mutations before awaiting Keychain revocation, including already admitted requests.
     await sessionStore?.revoke(connectorID)
@@ -103,11 +107,6 @@ public actor LoopbackBridge {
   public func state() async -> BridgeState? {
     await sessionStore?.state()
   }
-}
-
-struct ConnectionCredential: Sendable {
-  let connectorID: UUID
-  let token: String
 }
 
 enum BridgeError: Error {
