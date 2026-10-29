@@ -25,7 +25,7 @@ public struct CompanionProject: Identifiable, Equatable, Sendable {
       case .passed: result = "통과"
       case .failed: result = reason == .processError ? "실행 오류" : "테스트 실패"
       case .cancelled: result = "사용자 취소"
-      case .unknown: result = "결과 미확정"
+      case .unknown: result = reason == .noTests ? "실행된 테스트 없음" : "결과 미확정"
       case .interrupted: result = "실행 중단 · 결과 미확인"
       case nil: result = "대기"
       }
