@@ -1,6 +1,17 @@
 # 개발 준비 점검
 
-점검일: 2026-10-21 · 재개 갱신: 2026-10-29 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
+점검일: 2026-10-21 · 재개 갱신: 2026-10-30 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
+
+## 2026-10-30 검증 후속 snapshot
+
+최초 clock 조회는 03:27:53 KST(2026-10-29 18:27:53 UTC)이며 후속 결과는 로그별 시점으로 구분한다. 아래 초기 환경·이전 통합 내용은 당시 기록이며 현재 판정은 이 절과 [실행 기록](../tasks/execution-log.md)의 반복 10을 따른다.
+
+- #35/PR #36은 develop `ba112473`로 병합·이슈 CLOSED다. 최종 두 CI는 각 3 SUCCESS, Swift 6.1.2 110/110 고유 함수·107 cases·1 run(Bridge 46+Core 39+UI 25) 완료다. 표시 한 줄·회귀 4개 범위이며 actual Zero 판정 해결은 아니다.
+- #27 실제 진단은 VFS refresh 후 Pass/Fail/Stop·두 프로젝트 각 3 RUNNING·모두 CANCELLED까지 관측했다. Pass descriptor-by-name null로 단일 integration test가 FAIL하여 exact/closed/reused·최종 semantic assertAll은 미도달이다. Zero/Ignored/Missing/EarlyProtocolExit의 네 관측 불일치는 #37에서 수정 중이며 독립 테스트 네 개의 FAIL로 세지 않는다.
+- #29 head `b9f744c`는 develop `683a79f` 일반 merge·dirty 21개 SHA 보존 후 잠금 해제 상태에서 전체 검사했다. Core 41·Bridge 64 PASS, UI 28개 중 constructingSettings의 AppIntegrationTests.swift:29 전면 앱 assertion 1개 FAIL·exit 1이다. explicitSettingsAction은 0.456초 PASS여서 예전 assertion 두 개의 지속 실패나 잠금만이 유일 원인이라는 설명을 사용하지 않는다. stop 410/revoked 401/실패 500 회귀는 GREEN이다. 후속 metadata TEXT 두 cases의 RED 6 issues는 blob 형식 corrupted 검사 수정 후 Core 41/Bridge 65 PASS이며, 이전 unlocked UI 실패와 전체 검사 결과를 대체하지 않는다. UUID bundle probe는 컴파일만 PASS·실제 실행 미검증이다.
+- 부모의 10월 29일 Notion 재조회는 명시한 연결에서도 workspace “인공지능 우수 활용 사례 공모전”으로 SideKick과 불일치해 외부 쓰기 0회였다. 이전 workspace 관측은 이력으로 유지한다. Q-02/Q-03/Q-04는 기존 답변 대기다.
+
+#29는 source 변경 중이며 로그별 통과를 전체 GREEN으로 합치지 않는다. F-01~09·정식 서명/공증·실제 배포 완료가 아니다. 이 문서 담당은 제품·계정·GUI·Notion 검사를 재실행하지 않았다.
 
 ## 판단
 
@@ -38,7 +49,7 @@ M0 개발을 시작할 준비가 되어 있어 DEV-01의 첫 macOS 패널을 구
 
 M0의 기술 선택은 향후 최종 UI를 고정하는 결정이 아니다. 공개 제품명이나 자산을 확정하지 않고도 런타임 검증을 수행할 수 있다.
 
-## 연속 실행과 배포 준비
+## 이전 통합·배포 준비 기록 (2026-10-29 snapshot)
 
 PR #4/#5/#7에 이어 브리지 첫 단위 [PR #11](https://github.com/H1pal/Sidekick/pull/11), Gregorian 수정 [PR #17](https://github.com/H1pal/Sidekick/pull/17), Kotlin wire 계약 [PR #13](https://github.com/H1pal/Sidekick/pull/13)을 병합했다. 이 단계의 Swift 53개·57개와 Kotlin 47개 결과는 당시 근거로 [실행 기록](../tasks/execution-log.md)에 보존한다. SwiftNIO 2.104.0·swift-collections 1.2.1을 고정했고 최소 지원 OS의 실제 검증은 남아 있다.
 

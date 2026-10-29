@@ -264,3 +264,41 @@ Q-02 Apple 배포 준비·Q-03 이름/자산·Q-04 Notion 연결 질문은 답�
 #27은 `.worktrees/junit-ide-integration-tests/build/proofs/junit27-handoff-20261028.json`을 실제 읽었다. 공개 `LocalFileSystem.refreshAndFindFileByPath`·DEFAULT dispatcher·명시적 NO_LOCK과 before/refresh/after 진단 보완은 `junit27-owned-sdk-no-lock-compile.log`의 compile GREEN 근거다. handoff는 actual GUI 미실행을 명시하고 GUI lease를 #29에 넘겼다. native Pass 후 두 번째 실행의 VFS 오류가 실제 재검증에서 해결됐다고 판단하지 않으며 actualZero·동시 실행·정확 탭은 여전히 미검증/RED 범위다.
 
 기존 base 실행 기록 31,816 bytes를 그대로 보존하고 후속 근거만 추가했다. 추가 root 변동은 이 snapshot을 덮어쓰지 않고 다음 결과가 배정되면 별도 기록한다. M0/M1·전체 F-01~09·정식 배포와 기존 Q-02/Q-03/Q-04 답변 대기 상태는 그대로다. 계정·Notion 재조회나 외부 쓰기를 수행하지 않았다.
+
+
+## 2026-10-30 / 반복 10 / 실제 JUnit 관측·잠금 해제 후 검증 범위
+
+직접 조회한 clock은 2026-10-29 18:27:53 UTC, 사용자 현지는 2026-10-30 03:27:53 KST다. 이 시각을 이번 근거 snapshot 기준으로 삼는다. #38은 `feature/#38-verification-followup-docs`, `.worktrees/verification-followup-docs` base `ba11247373cfe8b93817250aaea4efcb245f213c`에서 세 문서만 수정한다. 기존 실행 기록 42,355 bytes·SHA256 `b3ffea7273ecc13f788633c71267f37715a4aa7b2de9a89df2ab8e3a7518abaf`는 원문 그대로 보존한다. 문서 담당은 아래 증거를 읽었으며 제품 검사·GUI·계정·외부 문서 쓰기·Git 변경은 수행하지 않았다.
+
+| 작업 | 새 증거와 실제 범위 | 판정 |
+| --- | --- | --- |
+| #35 no_tests 표시 | [PR #36](https://github.com/H1pal/Sidekick/pull/36) → develop `ba112473`, 이슈 #35 CLOSED. head `ffd8b14`의 CI `40784061340`·`40784154635` 각각 plugin/macOS/branch-policy 3 SUCCESS. Swift 6.1.2 발견=완료=고유 함수 110, parameterized cases 107, 완료 run 1개, Bridge 46+Core 39+UI 25 | 표시 한 줄·회귀 4개 범위의 병합. 실제 Zero를 NO_TESTS로 올바르게 판정한다는 증거가 아님 |
+| #27 실제 JUnit 진단 | 복구 source 7개와 공개 VFS refresh가 유효했고 정상 IDE shutdown·소유 프로세스 0 확인. Pass=PASSED/1passed, Fail=FAILED/1failed, Stop=CANCELLED. 두 프로젝트에 각 3 RUNNING·서로 다른 run ID 6개를 확인한 뒤 모두 native Stop→CANCELLED | 과거 “compile만 통과·실제 재실행 전” 상태를 갱신. 단일 integration test는 이전 Pass descriptor-by-name 조회가 null이라 FAIL. exact/closed/reused target assertion과 마지막 semantic assertAll은 미도달, 실제 E2E 완료가 아님 |
+| #29 의존성 통합·전체 검사 | head `b9f744c`, develop `683a79f` 일반 merge·dirty source 21개 SHA 보존·#28 async host 포함 후 재검증. 실제 잠금 확인→사용자 unlock 답변→fresh unlocked 확인 뒤 `durable-full-check-unlocked.log`는 exit 1, Core 41·Bridge 64 PASS, UI 28개 중 1개 FAIL | 실패는 `constructingSettingsAndUpdatingPanelNeverStealsFocusAndCloseDiscardsToken`, AppIntegrationTests.swift:29의 전면 앱 PID assertion. `explicitSettingsActionFocusesOnlyTheSettingsWindow`는 0.456초 PASS. 예전 focus assertion 두 개가 계속 실패한다고 쓰지 않으며 잠금만이 유일 원인이라는 설명도 사용하지 않음 |
+| #29 stop/storage 경계 | 준비·커밋 실패 500, 정상 stop 뒤 410, 이미 폐기된 연결의 401 우선순위 수정. 회귀 3개가 RED 6 issues 뒤 non-GUI Core 41·Bridge 64 GREEN | 이 GREEN은 UI 전체 검사·최신 수정 전체 검증 완료가 아님. metadata TEXT를 nil처럼 처리하던 추가 경계는 후속 RED/fix 진행 중 |
+
+#27 TSV와 진단 summary에서 아래 네 종료 관측을 직접 확인했다. 네 개의 독립 테스트 실패로 세지 않는다. descriptor 조회에서 단일 integration test가 중단돼 마지막 semantic assertAll을 실행하지 못했기 때문이다.
+
+- Zero: UNKNOWN/INCOMPLETE_RESULTS·0 counts, reporter=true. 기대 NO_TESTS와 불일치.
+- Ignored: FAILED/TEST_FAILURE, started 1·failed 1·ignored 1로 실패/무시가 중복 집계됨.
+- Missing: FAILED/TEST_FAILURE, complete=false·interrupted root. interrupted leaf의 isDefect 해석을 검토 중.
+- EarlyProtocolExit: NO_TESTS·0 counts·reporter=false. reporter가 없는 조기 종료의 상태 판정 검토 필요.
+
+이 종료 증거는 별도 [#37](https://github.com/H1pal/Sidekick/issues/37), `fix/#37-junit-terminal-evidence`에서 수정 중이다. 정확한 descriptor가 사라진 이유를 자동 content 재사용/제거로 확정하지 않는다. 그 설명은 source·descriptor trace로 확인할 가설이다. 진단은 잠긴 세션에서 수행되어 visible/focus/최종 수용 PASS 증거로도 사용하지 않는다.
+
+#29의 실제 UUID bundle probe는 부모 보고상 컴파일 PASS지만 실행은 미검증이다. 이번에 읽은 `metadata-type-red.log`는 state/preferences 두 parameterized cases에서 6 issues를 남겼다. source가 계속 바뀌는 작업이므로 위 head·로그별 결과를 최신 전체 GREEN으로 합치지 않는다.
+
+### 실제 읽은 증거와 보존
+
+- `.sidekick-backups/issue38-docs-handoff/handoff.json`, `execution-log.prefix.md`: prefix 원문·길이·SHA를 직접 대조.
+- `.sidekick-backups/no-tests35-reviewed-20261028T225913Z/final-ci-ffd8b14/`: 두 실행의 summary JSON과 macOS 원문에서 110/110·107 cases·1 run 확인. manifest의 로그/summary 6개 SHA가 모두 일치.
+- `.worktrees/junit-ide-integration-tests/plugins/intellij/build/integration-owned/junit-journey-2a17d426.tsv`와 `.sidekick-backups/recovery-20261028-junit27-source/locked-session-diagnostic/diagnostic-summary.json`: 단일 진단의 관측·미도달 assertion·실패·정상 종료 범위를 구분.
+- `.worktrees/durable-app-state/build/proofs/durable-full-check-unlocked.log`, `persistent-stop-red.log`, `persistent-stop-nongui-green.log`, `metadata-type-red.log`: 잠금 해제 후 UI 실패 1개와 경계별 RED/GREEN을 직접 읽음.
+
+부모는 2026-10-29 Notion get_self에서 FaFREa용으로 명시한 연결을 선택해 다시 확인했으나 workspace는 “인공지능 우수 활용 사례 공모전”으로 승인된 SideKick과 달랐다. 외부 쓰기는 0회다. 과거 “데이터크리에이터캠프” 등 이전 계정/워크스페이스 관측은 당시 사실로 보존하며 현재 결과로 덮어쓰지 않는다. 이메일·link_id·user ID는 이 문서에 복사하지 않는다. Q-02 Developer ID/공증·Q-03 이름/자산·Q-04 Notion 질문은 답변 대기를 유지하고 중복 질문하지 않는다.
+
+#19 구현 PR 병합과 이슈의 실제 E2E OPEN을 구분한다. 정확한 결과 명령·링크 CRUD·reset/recovery·최종 자산/상태 애니메이션·48/64/80pt·접근성·최소 OS 실기·성능/2시간 사용·정식 서명/공증·F-01~09 전 범위·실제 배포는 미완료다. 이번 snapshot 이후 source·root·검사 결과는 별도 후속 근거가 배정되면 추가한다.
+
+### 반복 10 후속: metadata 형식 경계의 좁은 수정
+
+부모 독립 리뷰에서 metadata의 TEXT 형식 손상을 nil/기본값으로 취급해 원본을 덮어쓸 위험을 발견했다. 앞서 읽은 RED는 state/preferences 두 cases·6 issues다. blob 형식이 아니면 corrupted로 거절하는 좁은 수정 뒤, 문서 담당이 `metadata-type-nongui-green.log`를 직접 읽어 해당 두 cases와 Core 41·Bridge 65 PASS를 확인했다. 이는 후속 non-GUI 버전 결과이며 이전 unlocked 전체 검사의 Core 41·Bridge 64 PASS/UI 28 중 1 FAIL 기록을 대체하거나 전체 UI 통과로 만들지 않는다. UUID bundle probe는 여전히 컴파일 exit 0만 확인했고 실제 launch는 미완료다. #37의 종료 증거 helper도 magnitude FAILED/ERROR 선별·빈 tree의 완료 거절을 개발 중인 단계로, 최종 GREEN이나 배포를 추정하지 않는다.
