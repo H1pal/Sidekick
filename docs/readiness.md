@@ -1,5 +1,15 @@
 # 개발 준비 점검
 
+## 2026-11-14 재개
+
+[주간 계획](../tasks/plan.md)에 주 1개 핵심 작업·금요일 23:59 KST 마감과 검증 기준을 정했다. 재개 전 루트는 `develop d3f89e8` clean이며 #27/#29/#37의 기존 미커밋 소스 30개를 백업·SHA 대조해 보존했다. #37 기존 수정은 과거 131개 검사·공식 262 Verifier checkpoint와 SHA가 일치해 새 구현보다 재검증·통합을 먼저 진행한다. 새 검사와 툴체인 결과는 아래 후속과 실행 기록에 구분한다.
+
+actual Zero 종료 근거·#27 실제 E2E·#29 포커스/전체 검사·물리 장비/최소 OS·최종 자산·Developer ID/공증은 미완료다. 아래 snapshot은 과거 근거로 유지하며, W1 통합으로 M0/MVP나 #37 전체를 완료하지 않는다.
+
+재개 후 새 검사에서 공식 IU-262 플러그인 focused 12개·전체 131개가 실패/오류/skip 0이고 Verifier Compatible이다. Swift 완료 판정용 Python 검사 18개도 통과했다. 로컬에는 Xcode 앱이 없고 선택 툴체인은 CLT Swift 6.4다. 기본 `check.sh`는 TestingMacros, `package-dev.sh`는 SwiftUIMacros 누락으로 컴파일 단계에서 실패했으며 Swift 테스트·개발 앱 실행은 0회다. 공개 경로를 지정한 native discovery 실험도 실패해 우회를 중단했다.
+
+주간 계획은 commit `5643679`의 [Draft PR #41](https://github.com/H1pal/Sidekick/pull/41)로 게시했다. 해당 push의 원격 Xcode 16.4/Swift 6.1.2 macOS job은 발견=완료=고유 함수 110개·107 cases·1 run과 개발용 패키지/strict ad-hoc 서명 검증을 통과했다. 99개 tracked 제품·계약·검증 경로의 바이트 동일성을 확인해 #37의 Swift 검사 근거로 재사용하며, Kotlin 수정 2개는 새 공식 SDK 검사로 별도 검증했다. #37은 `f4eec3b`의 [Draft PR #42](https://github.com/H1pal/Sidekick/pull/42)로 게시했고 #41/#42 전체 CI는 이 기록 시점 대기다. 로컬 툴체인 복구와 독립 계정의 정식 `Approve`는 별도 필요하다. 상세 실패·검증 범위는 [실행 기록](../tasks/execution-log.md)의 반복 11 후속을 따른다.
+
 점검일: 2026-10-21 · 재개 갱신: 2026-10-30 · 프로젝트: `/Users/gmlvkf282/Desktop/Sidekick`
 
 ## 2026-10-30 검증 후속 snapshot

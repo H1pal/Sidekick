@@ -302,3 +302,41 @@ Q-02 Apple 배포 준비·Q-03 이름/자산·Q-04 Notion 연결 질문은 답�
 ### 반복 10 후속: metadata 형식 경계의 좁은 수정
 
 부모 독립 리뷰에서 metadata의 TEXT 형식 손상을 nil/기본값으로 취급해 원본을 덮어쓸 위험을 발견했다. 앞서 읽은 RED는 state/preferences 두 cases·6 issues다. blob 형식이 아니면 corrupted로 거절하는 좁은 수정 뒤, 문서 담당이 `metadata-type-nongui-green.log`를 직접 읽어 해당 두 cases와 Core 41·Bridge 65 PASS를 확인했다. 이는 후속 non-GUI 버전 결과이며 이전 unlocked 전체 검사의 Core 41·Bridge 64 PASS/UI 28 중 1 FAIL 기록을 대체하거나 전체 UI 통과로 만들지 않는다. UUID bundle probe는 여전히 컴파일 exit 0만 확인했고 실제 launch는 미완료다. #37의 종료 증거 helper도 magnitude FAILED/ERROR 선별·빈 tree의 완료 거절을 개발 중인 단계로, 최종 GREEN이나 배포를 추정하지 않는다.
+
+## 2026-11-14 / 반복 11 / 주간 계획과 기존 작업 보존
+
+사용자는 개발 재개와 주간 마감 계획에 따른 실행을 요청했고, 비동기 질문에 **주 1개 핵심 작업**을 선택했다. 부모는 첫 마감 2026-11-20부터 매주 금요일 23:59 KST로 정했다. [계획 이슈 #40](https://github.com/H1pal/Sidekick/issues/40)의 `feature/#40-weekly-development-plan`에서 [주간 계획](plan.md)을 작성한다. 아래는 재개 조사와 계획 근거이며 제품 검사 완료 보고가 아니다.
+
+- Git 담당 확인으로 재개 전 루트는 `develop d3f89e8` clean이다. #27 7개·#29 21개·#37 2개, 총 30개 기존 미커밋 소스를 `.sidekick-backups/resume-20261114/manifest.json`에 백업·SHA 대조했다. 문서 담당은 해당 manifest와 현재 계획 브랜치를 조회했으며 제품 소스·Git 상태를 변경하지 않았다.
+- `.worktrees/junit-terminal-evidence/build/proofs/terminal37-final-public-api/full-green-checkpoint.json`을 직접 읽었다. 과거 완료 시각 `2026-10-30T03:38:26Z`의 131 tests/실패·오류·skip 0·IU-262.10315.125 Compatible을 기록한다. `JUnitObserver.kt`·`SMResultSummaryTest.kt`의 SHA는 재개 backup manifest와 같다. 이는 새로 실행한 검사나 actual Zero 해결 증거가 아니다.
+- W1은 기존 공개 API 기반의 무시/중단 실패 중복 집계 방지·빈 tree 완료 거절 수정을 재검증·독립 리뷰·CI·통합하는 범위다. actual Zero는 여전히 미해결이며 #37 전체 완료로 처리하지 않는다. W2는 Zero의 종료 근거 포함 6개 모두 기대 상태 일치·두 프로젝트 각 3개 결과 혼합 0건·정확/닫힘/재사용 최종 assertion PASS가 필요하다. Zero 미해결이면 W2/#27도 미완료로 유지한다.
+- #29는 손상/원자성 회귀와 포커스·전체 검사 후속이 남아 있다. CHECK-M0는 W7 앱→정확한 결과 E2E와 기존 수동·재연결·지원 환경까지 모두 통과한 뒤 판정한다.
+- 2027-03-05 게시 목표는 출시 게이트와 계정·자산·장비 준비 조건부다. Q-02/03/04는 기존 답변 대기를 유지하며 새 답변을 추정하지 않는다. Notion 재조회·외부 문서 쓰기·서명/배포·새 GUI/제품 검사는 문서 담당이 수행하지 않았다.
+
+다음 인계는 #37 새 공식 SDK 검사·source SHA·독립 리뷰/CI/통합 결과다. 결과 수신 후 로그별 실행 범위와 남은 actual Zero 과제를 분리해 추가한다.
+
+### 반복 11 후속: #37 새 공식 SDK 검사와 정식 승인 차단
+
+문서 담당은 `.worktrees/junit-terminal-evidence/build/proofs/resume-20261114/`의 `focused-summary.json`, `plugin-result.json`, `full-xml-summary.json`, `full-check-verifier.log`, `verification-verdict.txt`, `independent-review.md`를 직접 읽었다. XML을 다시 합산해 focused 12개·전체 131개 모두 실패/오류/skip 0임을 확인했고 현재 두 source SHA도 새 `plugin-result.json`과 일치한다.
+
+Java 25의 `./scripts/check-plugin.sh -PideaPath= verifyPlugin --rerun-tasks`는 exit 0·21 tasks 실제 실행·buildPlugin/구조 검사·IU-262.10315.125 Verifier Compatible이다. 새 결과 시각은 `2026-11-14T06:29:29Z`이며 제품 source는 검사 중 불변이다. 이는 실제 native JUnit 6개·actual Zero·정확/닫힘/재사용 결과 탭 수용 통과를 뜻하지 않는다. 부모 보고상 Swift 전체 검사는 TestingMacros가 CLT 매크로를 찾지 못해 컴파일 단계에서 중단됐고 개발 담당이 환경 원인을 조사 중이다. 제품 코드나 주간 계획의 결함으로 확정하지 않으며 전체 통과로 기록하지 않는다.
+
+두 파일의 독립 에이전트 리뷰는 차단 결함 없음이며 정식 GitHub `Approve`와 구분한다. 부모/Git 담당의 새 원격 조사상 협업자와 인증 계정은 H1pal뿐이라 독립 계정의 정식 승인을 아직 확보하지 못했다. 적용 PR 지침에 따라 self-approval로 우회하지 않으며 **2026-11-20까지 독립 계정 리뷰어/정식 Approve 확보를 권장**한다. 없으면 CI와 독립 에이전트 리뷰를 완료해도 Draft PR로 대기하고 병합하지 않는다. 따라서 W1 통합·#37 전체는 미완료다.
+
+### 반복 11 후속: 문서 PR과 로컬 Swift 툴체인 검증 한계
+
+Git 담당 인계로 주간 계획 7개 문서를 commit `5643679`로 push하고 [Draft PR #41](https://github.com/H1pal/Sidekick/pull/41)을 생성했다. 현재 CI 대기이며 병합하지 않았다. 문서 담당은 이후 소유권을 인계받은 `plan.md`·`readiness.md`·이 기록만 갱신한다.
+
+문서 담당은 `.worktrees/junit-terminal-evidence/build/proofs/resume-20261114/summary.json`과 `swift-source-equivalence.json`을 직접 읽었다. 새 공식 IU-262 focused 12개·전체 131개/실패·오류·skip 0·Verifier Compatible과 제품 source 불변을 확인했다. 별도의 Swift 검사 완료 판정용 Python 18개는 실패 0·exit 0이며 Swift 제품 테스트 실행 수와 합치지 않는다.
+
+로컬은 Xcode 앱 미설치·선택 CLT·Apple Swift 6.4다. 기본 `./scripts/check.sh`는 TestingMacros 플러그인 누락, `./scripts/package-dev.sh`는 SwiftUIMacros 플러그인 누락으로 각각 exit 1·컴파일 단계에서 실패했다. Swift 테스트·개발 앱 실행은 0회이며 패키지 생성/실행 통과로 표시하지 않는다. native discovery는 Testing 모듈을 찾지 못했고 공개 경로를 명시한 후속 실험도 SwiftUIMacros 누락으로 실패해 우회를 중단했다. 코드 #37의 Kotlin 검사 성공과 이 로컬 Swift 환경 실패를 구분한다.
+
+`swift-source-equivalence.json`은 #37 base `ba112473`와 재개 루트 `d3f89e8`의 `apps/macos`·`contracts`·`scripts`·`.github/workflows` tree 객체가 모두 같고 비교 경로의 미커밋 변경이 없음을 기록한다. 지원된 원격 Xcode 16.4/Swift 6.1.2 검사를 PR #41에서 실행 중이며, 실제 통과 후에만 이 바이트 동일성에 근거해 #37 검증으로 재사용할 예정이다. 아직 원격 Swift 통과나 로컬 툴체인 복구 완료가 아니다. 로컬 Xcode/지원 툴체인 복구 권장 기한은 2026-11-20이며 #29·향후 Swift 전체/GUI 검사·패키지 개발의 준비 항목으로 추가했다.
+
+### 반복 11 최종 인계: 지원 Xcode 원격 검사와 두 Draft PR
+
+이 후속은 앞선 CI 대기 이후 수신한 결과다. 문서 담당은 `resume-20261114/plan40-push-macos-job132362876658.log`와 `swift-ci-source-equivalence.json`을 읽고 원문 SHA를 대조했다. [PR #41 push macOS job](https://github.com/H1pal/Sidekick/actions/runs/43566988621/job/132362876658)은 Xcode 16.4/Swift 6.1.2에서 SUCCESS다. 원문 `SWIFT_TEST_COMPLETION_JSON`은 발견=완료=고유 함수 110개·107 cases·완료 run 1개(Bridge 46+Core 39+UI 25)를 기록하며 `./scripts/check.sh`·`./scripts/package-dev.sh`와 strict ad-hoc 서명 검증이 통과했다. 로컬 CLT 실패나 물리 장비·실제 IDEA E2E·정식 공증을 대체하는 증거는 아니다.
+
+Git의 `ls-tree`를 직접 대조해 #37 base `ba112473`와 CI head `5643679`의 apps/plugins/contracts/scripts/.github 99개 tracked 기록이 모드·객체까지 바이트 동일함을 확인했다. 수정한 Kotlin 두 파일은 별도의 focused 12개·전체 131개/Verifier 근거로 검증했고, 변경 없는 Swift/계약/검증 경로에는 위 원격 성공을 재사용한다. 원문 SHA256은 `fdecb4da66eae8707b16e38bf96b135e2c05359ea755d4616751ae5ce08a3f39`이며 동일성 proof에 CI head·run·job·검사 수와 source SHA를 함께 보존했다.
+
+Git 담당 인계로 #37의 두 파일은 commit `f4eec3b1a17f7467337222dc18ca2a7675273b9a`·[Draft PR #42](https://github.com/H1pal/Sidekick/pull/42)에 보존했고 worktree clean·두 SHA 불변이다. 이 시점 #41/#42 전체 push/PR CI는 추적 중이며 정식 `Approve`도 미확보다. Draft로 유지하고 병합하지 않는다. actual Zero·#27 실제 6개 기대 상태/혼합 0건/최종 assertion PASS와 #37 전체 완료는 남아 있다. 문서 담당의 최종 변경은 세 문서만이며 제품 소스·Git 상태·외부 문서를 수정하지 않았다.
