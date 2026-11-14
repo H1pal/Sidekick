@@ -6,6 +6,10 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 ## 현재 상태
 
+2026-11-14 개발을 재개했다. 사용자 선택에 따라 **주 1개 핵심 작업, 매주 금요일 23:59 KST 마감**으로 [주간 계획](tasks/plan.md)을 세웠다. 첫 목표는 11월 20일까지 기존 #37 종료 증거 수정의 재검증·리뷰·통합이다. actual Zero와 실제 JUnit E2E·저장/설정·최종 캐릭터·정식 배포는 남아 있다. 2027-03-05 게시 목표는 모든 출시 게이트와 외부 준비를 통과할 때만 유효하다.
+
+재개 전 루트는 `develop d3f89e8` clean이며 기존 #27/#29/#37 미커밋 소스를 백업·보존했다. 아래는 날짜별 과거 검사 기록으로, 최신 HEAD를 새로 검사했다는 뜻이 아니다. 최신 결과는 [실행 기록](tasks/execution-log.md)에 별도로 추가한다.
+
 2026-10-29 07:42 KST(10월 28일 22:42 UTC) 상태 snapshot 기준, 루트는 clean한 `develop` `683a79f`다. 이 HEAD에서 새 제품 검사를 실행했다는 뜻은 아니다. 앱의 브리지 시작·연결 관리·프로젝트 상태 표시 [#18 / PR #26](https://github.com/H1pal/Sidekick/pull/26)은 `21556ee`, Swift 검사 조기 종료를 바로잡은 [#28 / PR #30](https://github.com/H1pal/Sidekick/pull/30)은 `4d7a6f4`, 서버 요청 deadline·동시 연결 상한 [#22 / PR #31](https://github.com/H1pal/Sidekick/pull/31)은 `5dafc241`로 병합했다.
 
 루트 `4d7a6f4`에서 Swift 96/96 완료를 확인했다. 후속 #22 head `a19ddbd`는 원격 Swift 6.1.2에서 106/106 고유 테스트(UI 21+Core 39+Bridge 46), parameterized case 100개, 완료 run 1개를 기록했다. 종료 코드 0만으로 통과를 판정하지 않고 발견·완료 집계와 완료 run을 대조한다. 같은 head의 push·PR CI는 각각 3개 GREEN 후 병합됐다. 이 원격 106개 결과를 최신 루트에서 새로 실행한 결과로 표현하지 않는다.

@@ -302,3 +302,23 @@ Q-02 Apple 배포 준비·Q-03 이름/자산·Q-04 Notion 연결 질문은 답�
 ### 반복 10 후속: metadata 형식 경계의 좁은 수정
 
 부모 독립 리뷰에서 metadata의 TEXT 형식 손상을 nil/기본값으로 취급해 원본을 덮어쓸 위험을 발견했다. 앞서 읽은 RED는 state/preferences 두 cases·6 issues다. blob 형식이 아니면 corrupted로 거절하는 좁은 수정 뒤, 문서 담당이 `metadata-type-nongui-green.log`를 직접 읽어 해당 두 cases와 Core 41·Bridge 65 PASS를 확인했다. 이는 후속 non-GUI 버전 결과이며 이전 unlocked 전체 검사의 Core 41·Bridge 64 PASS/UI 28 중 1 FAIL 기록을 대체하거나 전체 UI 통과로 만들지 않는다. UUID bundle probe는 여전히 컴파일 exit 0만 확인했고 실제 launch는 미완료다. #37의 종료 증거 helper도 magnitude FAILED/ERROR 선별·빈 tree의 완료 거절을 개발 중인 단계로, 최종 GREEN이나 배포를 추정하지 않는다.
+
+## 2026-11-14 / 반복 11 / 주간 계획과 기존 작업 보존
+
+사용자는 개발 재개와 주간 마감 계획에 따른 실행을 요청했고, 비동기 질문에 **주 1개 핵심 작업**을 선택했다. 부모는 첫 마감 2026-11-20부터 매주 금요일 23:59 KST로 정했다. [계획 이슈 #40](https://github.com/H1pal/Sidekick/issues/40)의 `feature/#40-weekly-development-plan`에서 [주간 계획](plan.md)을 작성한다. 아래는 재개 조사와 계획 근거이며 제품 검사 완료 보고가 아니다.
+
+- Git 담당 확인으로 재개 전 루트는 `develop d3f89e8` clean이다. #27 7개·#29 21개·#37 2개, 총 30개 기존 미커밋 소스를 `.sidekick-backups/resume-20261114/manifest.json`에 백업·SHA 대조했다. 문서 담당은 해당 manifest와 현재 계획 브랜치를 조회했으며 제품 소스·Git 상태를 변경하지 않았다.
+- `.worktrees/junit-terminal-evidence/build/proofs/terminal37-final-public-api/full-green-checkpoint.json`을 직접 읽었다. 과거 완료 시각 `2026-10-30T03:38:26Z`의 131 tests/실패·오류·skip 0·IU-262.10315.125 Compatible을 기록한다. `JUnitObserver.kt`·`SMResultSummaryTest.kt`의 SHA는 재개 backup manifest와 같다. 이는 새로 실행한 검사나 actual Zero 해결 증거가 아니다.
+- W1은 기존 공개 API 기반의 무시/중단 실패 중복 집계 방지·빈 tree 완료 거절 수정을 재검증·독립 리뷰·CI·통합하는 범위다. actual Zero는 여전히 미해결이며 #37 전체 완료로 처리하지 않는다. W2는 Zero의 종료 근거 포함 6개 모두 기대 상태 일치·두 프로젝트 각 3개 결과 혼합 0건·정확/닫힘/재사용 최종 assertion PASS가 필요하다. Zero 미해결이면 W2/#27도 미완료로 유지한다.
+- #29는 손상/원자성 회귀와 포커스·전체 검사 후속이 남아 있다. CHECK-M0는 W7 앱→정확한 결과 E2E와 기존 수동·재연결·지원 환경까지 모두 통과한 뒤 판정한다.
+- 2027-03-05 게시 목표는 출시 게이트와 계정·자산·장비 준비 조건부다. Q-02/03/04는 기존 답변 대기를 유지하며 새 답변을 추정하지 않는다. Notion 재조회·외부 문서 쓰기·서명/배포·새 GUI/제품 검사는 문서 담당이 수행하지 않았다.
+
+다음 인계는 #37 새 공식 SDK 검사·source SHA·독립 리뷰/CI/통합 결과다. 결과 수신 후 로그별 실행 범위와 남은 actual Zero 과제를 분리해 추가한다.
+
+### 반복 11 후속: #37 새 공식 SDK 검사와 정식 승인 차단
+
+문서 담당은 `.worktrees/junit-terminal-evidence/build/proofs/resume-20261114/`의 `focused-summary.json`, `plugin-result.json`, `full-xml-summary.json`, `full-check-verifier.log`, `verification-verdict.txt`, `independent-review.md`를 직접 읽었다. XML을 다시 합산해 focused 12개·전체 131개 모두 실패/오류/skip 0임을 확인했고 현재 두 source SHA도 새 `plugin-result.json`과 일치한다.
+
+Java 25의 `./scripts/check-plugin.sh -PideaPath= verifyPlugin --rerun-tasks`는 exit 0·21 tasks 실제 실행·buildPlugin/구조 검사·IU-262.10315.125 Verifier Compatible이다. 새 결과 시각은 `2026-11-14T06:29:29Z`이며 제품 source는 검사 중 불변이다. 이는 실제 native JUnit 6개·actual Zero·정확/닫힘/재사용 결과 탭 수용 통과를 뜻하지 않는다. 부모 보고상 Swift 전체 검사는 TestingMacros가 CLT 매크로를 찾지 못해 컴파일 단계에서 중단됐고 개발 담당이 환경 원인을 조사 중이다. 제품 코드나 주간 계획의 결함으로 확정하지 않으며 전체 통과로 기록하지 않는다.
+
+두 파일의 독립 에이전트 리뷰는 차단 결함 없음이며 정식 GitHub `Approve`와 구분한다. 부모/Git 담당의 새 원격 조사상 협업자와 인증 계정은 H1pal뿐이라 독립 계정의 정식 승인을 아직 확보하지 못했다. 적용 PR 지침에 따라 self-approval로 우회하지 않으며 **2026-11-20까지 독립 계정 리뷰어/정식 Approve 확보를 권장**한다. 없으면 CI와 독립 에이전트 리뷰를 완료해도 Draft PR로 대기하고 병합하지 않는다. 따라서 W1 통합·#37 전체는 미완료다.
