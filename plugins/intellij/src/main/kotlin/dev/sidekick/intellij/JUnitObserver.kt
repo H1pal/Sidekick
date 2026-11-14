@@ -151,9 +151,10 @@ internal fun summarizeJUnit(root: SMRootTestProxy, testingFinished: Boolean): Te
     return TestSummary(
         leaves.count { it.wasLaunched() || it.isIgnored },
         leaves.count { it.isPassed },
-        leaves.count { it.isDefect },
+        leaves.count { it.isDefect && !it.isIgnored && !it.isInterrupted },
         leaves.count { it.isIgnored },
-        testingFinished && !root.isInterrupted && leaves.all { it.isFinal }
+        // SDK cleanup also emits testingFinished. Empty discovery cannot prove that tests finished.
+        testingFinished && leaves.isNotEmpty() && !root.isInterrupted && leaves.all { it.isFinal }
     )
 }
 
