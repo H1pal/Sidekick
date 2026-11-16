@@ -1,6 +1,6 @@
 # Sidekick 개발 재개 주간 계획
 
-기준일: 2026-11-14 · 계획 이슈: [#40](https://github.com/H1pal/Sidekick/issues/40) · 사용자 선택: **주 1개 핵심 작업**
+기준일: 2026-11-14 · 상태 확인: 2026-11-16 · 계획 이슈: [#40](https://github.com/H1pal/Sidekick/issues/40) · 사용자 선택: **주 1개 핵심 작업**
 
 매주 금요일 **23:59 KST**에 검증 가능한 결과 1개를 마감한다. 첫 주는 11월 14~20일이다. 아래 날짜는 작업 목표이며 출시일 확약이 아니다. 휴일 주간도 같은 기준으로 두되 주간 점검에서 조정한다. 현재 실행 순서는 이 절을 따르고, 기존 패널 계획 원문은 아래에 보존한다. 제품 범위와 출시 게이트는 [로드맵](../docs/roadmap.md), 전체 백로그는 [작업 목록](todo.md), 증거는 [실행 기록](execution-log.md)을 따른다.
 
@@ -42,21 +42,25 @@ Swift 변경은 `./scripts/check.sh`, 개발 패키지는 `./scripts/package-dev
 
 ## W1 현재 작업
 
-허용 제품 파일은 #37의 `JUnitObserver.kt`와 `SMResultSummaryTest.kt` 두 개다. 이미 있는 수정의 동작과 호출 경로를 확인한 뒤 필요한 결함이 있을 때만 수정한다. API/계약·UI·저장 범위는 포함하지 않는다.
+W1 제품 범위는 #37의 `JUnitObserver.kt`와 `SMResultSummaryTest.kt` 두 개다. 기존 수정은 아래 코드 PR로 병합됐으며 API/계약·UI·저장 범위는 포함하지 않는다.
 
 - [x] 기존 source SHA·backup과 불변 조건 확인, 공식 IU-262.10315.125 단위검사·빌드·Verifier 새 실행 — focused 12·전체 131개, 실패/오류/skip 0·Compatible
 - [x] 검사 XML의 총수/실패/오류/skip과 Verifier 결과·검사한 source SHA 기록 — [새 검사 근거](execution-log.md)의 반복 11 후속
-- [ ] 독립 리뷰·CI·develop 통합 및 actual Zero 후속을 분리한 인계
+- [x] #41/#42 최신 push·PR CI 각 3 SUCCESS와 11월 14일 develop 병합 확인 — 오늘 새 병합이 아님
+- [x] 11월 16일 Astra 병합 후 독립 코드 리뷰·actual Zero 후속 인계 — 필수 수정 0건, 기존 검사 재사용이며 정식 승인 대체 아님
+- [ ] 독립 계정의 정식 `Approve` 증거 확보·W1 게이트 완료 판정 — 현재 미확보, 병합 사실과 구분
 
-현재 문서 [Draft PR #41](https://github.com/H1pal/Sidekick/pull/41)과 코드 [Draft PR #42](https://github.com/H1pal/Sidekick/pull/42)를 게시했다. #41의 지원 Xcode 원격 macOS 검사·개발 패키지는 통과했고, 로컬 CLT의 Swift 매크로 컴파일은 실패했다. 코드 2개 파일은 `f4eec3b`로 보존했으며 #41/#42 전체 CI와 정식 `Approve`는 이 기록 시점 대기다. W1 통합과 actual Zero 완료로 표시하지 않는다.
+문서 [PR #41](https://github.com/H1pal/Sidekick/pull/41)은 head `9849450` → merge `4ad0ed4`, 코드 [PR #42](https://github.com/H1pal/Sidekick/pull/42)는 head `f4eec3b` → merge `54c3cba`로 11월 14일 병합됐다. 11월 16일 조회한 두 `reviews` 배열은 비어 있어 정식 `Approve` 증거를 확보하지 못했다. 과거 승인 부재를 단정하거나 오늘 Astra 리뷰를 소급 승인으로 쓰지 않는다. #37은 [OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 W1 게이트·actual Zero·#37 전체는 미완료다. #41의 지원 Xcode 원격 검사와 로컬 CLT 컴파일 실패는 기존 결과이며 오늘 재실행하지 않았다.
 
-W1 통합이 끝나면 W2의 실제 IDE 검증 준비를 진행할 수 있다. 미래 날짜까지 작업을 멈춘다는 뜻은 아니다. 매주 화요일에는 차단 요인과 범위를 점검하고 금요일에는 수용 기준·새 증거·남은 결함을 확인한다. 미완료는 체크를 유지하고 이유·다음 조치·새 목표일을 기록한 뒤 의존 주차를 순연한다. W2의 완료는 6개 기대 상태 일치·결과 혼합 0건·최종 assertion PASS로 판정한다. Zero 종료 근거가 미해결이면 W2/#27도 미완료로 유지하고 지원 범위/API 제약을 검토해 마감을 조정한다.
+Sol의 11월 16일 후속 조사는 공식 262 runner의 child 실행에서 Zero 시작·종료 callback과 Missing의 `halt(0)` 뒤 종료 callback 부재를 확인했다. 안전한 실행별 child→IDE 상관 신호·실제 sandbox EP 주입은 미검증이므로 제품 `NO_TESTS` 판정을 변경하지 않는다. 정확 탭 후속 후보는 `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt`의 handler/executionId 식별과 positive assertion 순서 조정이며 아직 구현하지 않았다. 실제 재사용 trace와 closed/reused 거절 assertion·최종 E2E는 계속 필요하다. 조사 근거와 툴체인 한계는 [실행 기록](execution-log.md)의 반복 12를 따른다.
+
+W1 게이트가 미완료인 동안에도 W2 실제 IDE 검증을 위한 독립 조사는 진행할 수 있다. 미래 날짜까지 작업을 멈춘다는 뜻은 아니다. 매주 화요일에는 차단 요인과 범위를 점검하고 금요일에는 수용 기준·새 증거·남은 결함을 확인한다. 미완료는 체크를 유지하고 이유·다음 조치·새 목표일을 기록한 뒤 의존 주차를 순연한다. W2의 완료는 6개 기대 상태 일치·결과 혼합 0건·최종 assertion PASS로 판정한다. Zero 종료 근거가 미해결이면 W2/#27도 미완료로 유지하고 지원 범위/API 제약을 검토해 마감을 조정한다.
 
 ## 외부 준비와 위험
 
 | 준비 | 권장 해소 기한 | 차단되는 작업 |
 | --- | --- | --- |
-| 독립 GitHub 계정 리뷰어·정식 `Approve` 확보 | 2026-11-20 권장 | W1 및 모든 PR 병합; 현재 유일 협업자/인증은 H1pal로, 없으면 CI·에이전트 리뷰 완료 후에도 Draft PR 대기 |
+| 독립 GitHub 계정 리뷰어·정식 `Approve` 확보 | 2026-11-20 권장 | W1 게이트의 승인 증거 미확보; 11월 16일 조회한 협업자/인증은 H1pal뿐. 새 PR은 CI·에이전트 리뷰 후에도 정식 승인 전 Draft·미병합 |
 | 로컬 Xcode/지원 툴체인 복구 | 2026-11-20 권장 | #29·향후 Swift 전체/GUI 검사·개발 패키지; 현재 CLT 6.4 매크로 컴파일 실패를 원격 CI와 구분 |
 | 물리 모니터·최소 OS 검증 장비 확보 | 2026-12-04 | W4 수동 검증·W12 최소 OS; 없는 조합을 지원 완료로 쓰지 않음 |
 | Q-03 기본 캐릭터 자산/이용 조건 결정 | 2026-12-25 | W8 최종 표현; 현재 발바닥은 임시 외형 |

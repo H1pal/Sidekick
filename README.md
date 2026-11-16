@@ -8,6 +8,8 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 2026-11-14 개발을 재개했다. 사용자 선택에 따라 **주 1개 핵심 작업, 매주 금요일 23:59 KST 마감**으로 [주간 계획](tasks/plan.md)을 세웠다. 첫 목표는 11월 20일까지 기존 #37 종료 증거 수정의 재검증·리뷰·통합이다. actual Zero와 실제 JUnit E2E·저장/설정·최종 캐릭터·정식 배포는 남아 있다. 2027-03-05 게시 목표는 모든 출시 게이트와 외부 준비를 통과할 때만 유효하다.
 
+2026-11-16 확인: 문서 [PR #41](https://github.com/H1pal/Sidekick/pull/41)과 코드 [PR #42](https://github.com/H1pal/Sidekick/pull/42)는 11월 14일 이미 병합됐고 최신 push·PR CI는 각각 3개 SUCCESS다. 오늘 Astra의 병합 후 코드 리뷰는 필수 수정 0건이나 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 actual Zero·#27은 미완료다. 오늘의 공개 종료 API·정확 탭 조사는 구현이나 실제 IDE E2E 통과가 아니다. 근거와 검증 범위는 [실행 기록](tasks/execution-log.md)의 반복 12를 따른다.
+
 재개 전 루트는 `develop d3f89e8` clean이며 기존 #27/#29/#37 미커밋 소스를 백업·보존했다. 아래는 날짜별 과거 검사 기록으로, 최신 HEAD를 새로 검사했다는 뜻이 아니다. 최신 결과는 [실행 기록](tasks/execution-log.md)에 별도로 추가한다.
 
 2026-10-29 07:42 KST(10월 28일 22:42 UTC) 상태 snapshot 기준, 루트는 clean한 `develop` `683a79f`다. 이 HEAD에서 새 제품 검사를 실행했다는 뜻은 아니다. 앱의 브리지 시작·연결 관리·프로젝트 상태 표시 [#18 / PR #26](https://github.com/H1pal/Sidekick/pull/26)은 `21556ee`, Swift 검사 조기 종료를 바로잡은 [#28 / PR #30](https://github.com/H1pal/Sidekick/pull/30)은 `4d7a6f4`, 서버 요청 deadline·동시 연결 상한 [#22 / PR #31](https://github.com/H1pal/Sidekick/pull/31)은 `5dafc241`로 병합했다.

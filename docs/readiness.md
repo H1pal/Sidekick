@@ -1,6 +1,14 @@
 # 개발 준비 점검
 
-## 2026-11-14 재개
+## 2026-11-16 현재 확인
+
+[PR #41](https://github.com/H1pal/Sidekick/pull/41)(head `9849450` → `4ad0ed4`)과 [PR #42](https://github.com/H1pal/Sidekick/pull/42)(head `f4eec3b` → `54c3cba`)는 11월 14일 이미 병합됐다. 최신 push·PR CI는 양쪽 모두 각 3개 SUCCESS다. 오늘 Astra의 병합 후 독립 코드 리뷰는 필수 수정 0건이며 동일 source SHA의 기존 focused 12개·전체 131개 XML을 재합산하고 공식 262 Verifier Compatible 근거를 재사용했다. 새 전체 검사·GUI 검사가 아니며, 조회한 두 PR의 `reviews=[]`만으로 과거 승인 부재를 단정하지 않는다. 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료이고, 오늘 리뷰는 소급 승인 근거가 아니다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 새 PR은 정식 승인 전 Draft·미병합을 유지한다.
+
+Sol은 공식 262 JUnit runner를 Java 25 child로 직접 실행해 Zero의 native 시작·종료 callback과 `halt(0)` Missing의 종료 callback 부재를 확인했다. 실제 IDE E2E나 안전한 실행별 종료 신호 전달 검증은 아니므로 actual Zero의 보수적 `UNKNOWN`을 유지한다. 정확 탭의 이름 조회·assertion 순서 개선은 테스트 harness 후속 후보이며 미구현이다. 오늘 로컬 CLT Swift 6.4·Xcode 앱 부재를 재확인했다. TestingMacros dylib는 존재하므로 과거 오류는 discovery/load 실패로 구분하고, SwiftUIMacros는 확인한 CLT tree에 없다. 새 Swift 빌드·테스트·패키지·GUI 실행은 하지 않았다.
+
+11개 worktree와 기존 source 백업 30/30 SHA 일치를 확인했다. #27 dirty 7개·#29 dirty 21개를 보존하며 #27/#37 전체·M0/MVP·출시 게이트는 미완료다. 상세 근거는 [실행 기록](../tasks/execution-log.md)의 반복 12를 따른다. 아래 Draft·CI 대기 표기는 당시 snapshot이며 현재 상태와 구분한다. Notion은 오늘 재조회·외부 쓰기 없이 동기화 대기를 유지한다.
+
+## 2026-11-14 재개 snapshot
 
 [주간 계획](../tasks/plan.md)에 주 1개 핵심 작업·금요일 23:59 KST 마감과 검증 기준을 정했다. 재개 전 루트는 `develop d3f89e8` clean이며 #27/#29/#37의 기존 미커밋 소스 30개를 백업·SHA 대조해 보존했다. #37 기존 수정은 과거 131개 검사·공식 262 Verifier checkpoint와 SHA가 일치해 새 구현보다 재검증·통합을 먼저 진행한다. 새 검사와 툴체인 결과는 아래 후속과 실행 기록에 구분한다.
 
