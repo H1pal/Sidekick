@@ -340,3 +340,47 @@ Git 담당 인계로 주간 계획 7개 문서를 commit `5643679`로 push하고
 Git의 `ls-tree`를 직접 대조해 #37 base `ba112473`와 CI head `5643679`의 apps/plugins/contracts/scripts/.github 99개 tracked 기록이 모드·객체까지 바이트 동일함을 확인했다. 수정한 Kotlin 두 파일은 별도의 focused 12개·전체 131개/Verifier 근거로 검증했고, 변경 없는 Swift/계약/검증 경로에는 위 원격 성공을 재사용한다. 원문 SHA256은 `fdecb4da66eae8707b16e38bf96b135e2c05359ea755d4616751ae5ce08a3f39`이며 동일성 proof에 CI head·run·job·검사 수와 source SHA를 함께 보존했다.
 
 Git 담당 인계로 #37의 두 파일은 commit `f4eec3b1a17f7467337222dc18ca2a7675273b9a`·[Draft PR #42](https://github.com/H1pal/Sidekick/pull/42)에 보존했고 worktree clean·두 SHA 불변이다. 이 시점 #41/#42 전체 push/PR CI는 추적 중이며 정식 `Approve`도 미확보다. Draft로 유지하고 병합하지 않는다. actual Zero·#27 실제 6개 기대 상태/혼합 0건/최종 assertion PASS와 #37 전체 완료는 남아 있다. 문서 담당의 최종 변경은 세 문서만이며 제품 소스·Git 상태·외부 문서를 수정하지 않았다.
+
+
+## 2026-11-16 / 반복 12 / W1 실제 병합 상태와 후속 조사
+
+문서 작업은 [#43](https://github.com/H1pal/Sidekick/issues/43)의 `feature/#43-w1-verification-status`, 원격 develop `4ad0ed4bcbe28f14b06efcedc2befd2066607e29` 기준이다. README·readiness·plan·todo·이 기록 5개만 갱신한다. 기존 실행 기록 57,724 bytes·SHA256 `045ca0910f5defcd32d4a585b08c9c812d1081f8ff84f8c49ae69b12c8c22491`는 byte 동일하게 보존한다. 앞선 반복 11의 Draft·CI 대기는 당시 snapshot이며 다음은 오늘 확인한 상태다.
+
+### 원격 병합·CI와 정식 승인 근거
+
+문서 담당은 `build/proofs/today-20261116/`의 handoff·remote-summary·두 PR REST/files/reviews·9개 jobs JSON을 직접 읽었다. `proof-sha256.json`의 29개 원문 SHA는 모두 일치했다.
+
+| PR | head → merge | 이미 병합된 시각 (KST) | 최신 push / PR CI |
+| --- | --- | --- | --- |
+| [#41 주간 계획](https://github.com/H1pal/Sidekick/pull/41) | `9849450` → `4ad0ed4` | 2026-11-14 15:56:29 | [43567546105](https://github.com/H1pal/Sidekick/actions/runs/43567546105) / [43568384622](https://github.com/H1pal/Sidekick/actions/runs/43568384622), 각각 branch-policy·plugin·macos 3 SUCCESS |
+| [#42 종료 증거 수정](https://github.com/H1pal/Sidekick/pull/42) | `f4eec3b` → `54c3cba` | 2026-11-14 15:55:31 | [43567274176](https://github.com/H1pal/Sidekick/actions/runs/43567274176) / [43568630034](https://github.com/H1pal/Sidekick/actions/runs/43568630034), 각각 branch-policy·plugin·macos 3 SUCCESS |
+
+이 병합은 오늘 세션에서 수행한 것이 아니다. #41은 문서 7개, #42는 `JUnitObserver.kt`·`SMResultSummaryTest.kt` 두 파일의 변경이다. 중간 취소된 CI도 원문에 보존했으며 최신 성공과 합쳐 전부 성공했다고 쓰지 않는다. 오늘 조회한 두 PR의 `reviews` 배열은 `[]`다. 정식 독립 `Approve` 증거를 확보하지 못했다는 판정이며, 과거 승인이 전혀 없었다고 단정하지 않는다.
+
+Git 담당은 CLOSED로 발견한 [#37을 OPEN으로 정정하고 부분 병합·남은 범위를 기록](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했다. [#42의 승인 표기도 정정하고 오늘 Astra 결과를 댓글로 남겼다](https://github.com/H1pal/Sidekick/pull/42#issuecomment-6906402829). 원격 REST·issue snapshot에는 정정 전 상태가 포함되므로 후속 handoff·댓글과 구분한다. 코드 병합 사실과 별개로 W1 정식 승인 게이트는 미완료다. 새 문서 PR은 정식 `Approve` 전 Draft·미병합으로 두며 main 출시 게이트를 유지한다.
+
+### Astra 병합 후 독립 리뷰와 기존 검사 재사용
+
+`build/proofs/astra-review-20261116/review.md`·`evidence.json`을 직접 읽었다. GPT-6 Astra는 #42 head `f4eec3b`와 두 source의 호출·상태 판정 경로를 읽기 전용으로 검토했고 필수 수정은 0건이다. 원격 develop의 두 blob은 head와 같으며 문서 담당도 현재 source SHA256 두 개가 evidence와 같음을 확인했다. 오늘 리뷰는 병합 후 수행한 것으로 정식 `Approve`를 대체하거나 소급 승인 근거가 되지 않는다.
+
+Astra는 11월 14일 보존된 XML을 재합산해 focused 12개·전체 131개, 실패/오류/skip 모두 0을 확인하고 동일 source의 공식 IU-262.10315.125 Plugin Verifier Compatible·mutation RED/GREEN 근거를 재사용했다. 오늘 새 전체 검사·Verifier·GUI 수용 검사는 아니다. 원격 지원 Xcode 16.4/Swift 6.1.2의 110/110·107 cases·1 run과 개발용 패키지/ad-hoc 서명은 반복 11의 기존 근거이며 오늘 실행 결과로 바꾸지 않는다.
+
+### Sol의 actual Zero·정확 탭 후속 준비 조사
+
+문서 담당은 `build/proofs/sol-investigation-20261116/`의 `findings.md`, `ZeroProbe.java`, Zero/Missing raw runner 로그, `check-probe.py`, `probe-assert-summary.json`, `preservation-check.json`을 읽었다. GPT-6.1 Sol의 공식 262 `JUnit4IdeaTestRunner`·Java 25 직접 child 실행에서 Zero는 native start/finish callback과 정상 runner 반환을, `halt(0)` Missing fixture는 start만 있고 finish·정상 runner 반환이 없는 패턴을 남겼다. 보존된 로그의 외부 6조건 assert 결과는 PASS다. 이 로그 검사만으로 Missing process exit code를 독립 재확인할 수 없으며 실제 IDE sandbox·EP 등록·GUI E2E 검사가 아니다.
+
+SDK source 추적상 `processTerminated`도 `finishTesting`을 호출하므로 `onTestingFinished`만으로 정상 완료를 증명하지 못한다. direct-runner의 빈 discovery suite가 runtime suite-finished를 보내지 않는 관측과 SDK의 미완료 child→root terminated 경로는 기존 Zero `UNKNOWN`을 설명하지만 실제 IDE 내부 전이를 오늘 관측한 것은 아니다. reporter·빈 tree·exit 0·SDK final만으로 성공/`NO_TESTS`를 만들지 않는다. 후보 공개 `IDEAJUnitListenerEx.testRunFinished`는 child JVM에서 name만 전달하며 project/session/run/executionId/handler 상관 정보가 없다. 안전한 실행별 child→IDE 종료 신호와 sandbox 주입은 미검증이어서 제품 판정을 변경하지 않았다.
+
+정확 탭 harness는 내부 API `getRunConfigurationName`의 이름 조회와 후속 실행 뒤로 미뤄진 positive assertion을 사용한다. 탭 재사용은 SDK상 가능한 경로이나 과거 null 조회의 실제 원인으로 확정하지 않는다. 최소 후속 후보는 `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt` 두 파일에서 기존 production handler/executionId 식별을 재사용하고 positive exact assertion을 다음 실행 전에 수행하는 것이다. 아직 수정하지 않았으며 실제 descriptor trace·두 프로젝트 각 3개·closed/reused 거절과 최종 assertion은 계속 필요하다. completion 신호 구현은 별도 설계·소유권·검증 범위가 필요한 조사 후속이다.
+
+Astra의 `build/proofs/astra-review-20261116/followup-investigation.md`도 직접 읽었다. SDK·로그 범위의 결론을 지지했고 callback assert 근거 누락 지적은 외부 검사 파일·SHA·한계 추가로 해소됐다. 최종 미해결 필수 문구 수정은 0건이며 실제 Zero 수용·안전한 실행 상관 검증은 계속 미완료다.
+
+### 로컬 툴체인·보존·남은 게이트
+
+Sol은 오늘 선택 툴체인이 CLT Apple Swift 6.4이며 Xcode 앱이 없음을 읽기 전용으로 재확인했다. CLT의 `libTestingMacros.dylib`는 존재하므로 과거 TestingMacros 오류를 파일 부재로 확정하지 않고 discovery/load 실패로 구분한다. SwiftUIMacros는 확인한 CLT tree에 없다. 오늘 새 Swift 빌드·테스트·개발 패키지·앱 실행은 없으며 과거 컴파일 단계 실패를 제품 회귀로 확정하지 않는다. 로컬 지원 툴체인 복구 권장일 11월 20일과 원격 지원 Xcode 근거를 구분한다.
+
+worktree snapshot은 11개이며 dirty source는 #27 7개·#29 21개다. `backup-verification.json`의 기존 source 30/30은 backup·현재 SHA가 모두 일치하고 Sol의 #27/#37 9개 보존 확인도 전부 일치한다. 기존 파일·refs·원격 MIT LICENSE·PRIVATE 설정을 보존한다. 문서 담당은 제품/테스트/계약·Git 상태·계정/Notion·외부 문서를 수정하지 않았다.
+
+W1의 검사·CI·기존 코드 병합·오늘 Astra 리뷰는 개별 완료로 표시하고 정식 승인 게이트는 미완료로 둔다. actual Zero·#37 전체·#27 실제 시나리오/동시 실행/정확 탭·#29 포커스/전체 검사·CHECK-M0/M1·물리 장비/최소 OS·최종 자산·성능/2시간 사용·정식 서명/공증·실제 배포는 남아 있다. 주 1개 핵심 작업·첫 마감 2026-11-20 금요일 23:59 KST·조건부 출시 일정은 유지한다. Q-02/03/04는 기존 답변 대기이며 Notion은 오늘 재조회·외부 쓰기 없이 올바른 SideKick 연결 후 동기화 대기다.
+
+문서 검증: 허용된 5개 파일만 변경했으며 로컬 Markdown 링크 48개 누락 0, `git diff --check` 통과, 기존 실행 기록 prefix의 길이·SHA·byte 동일 보존과 W1/#27/#37 미완료 표시를 확인했다. 원격 링크 재접속·제품 검사·GUI 실행은 이 문서 검증에 포함하지 않는다. 커밋·PR 처리는 Git 담당에게 인계한다.

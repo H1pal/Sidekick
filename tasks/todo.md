@@ -6,7 +6,7 @@
 
 사용자 선택은 주 1개 핵심 작업이다. **매주 금요일 23:59 KST**, 첫 마감은 2026-11-20이다. 16주 목표·수용 기준·의존성·차단 대응은 [주간 계획](plan.md)을 따른다. 아래 전체 백로그와 과거 검사 기록은 보존하며 새 증거 없이 완료로 바꾸지 않는다.
 
-- [ ] W1 / 11-20: #37 기존 공개 API 기반 종료 증거 수정을 공식 262에서 재검증·독립 리뷰·CI·통합 — 무시/중단 중복 집계·빈 tree 완료 거절 범위, actual Zero 해결/#37 전체 완료와 구분
+- [ ] W1 / 11-20: #37 기존 종료 증거 수정 — 공식 262 검사·#41/#42 CI·11월 14일 코드/문서 병합 확인, 11월 16일 Astra 병합 후 리뷰 필수 수정 0건. 정식 `Approve` 증거 미확보로 게이트 미완료; actual Zero/#37 전체와 구분
 - [ ] W2 / 11-27: #27 actual Zero의 종료 근거 포함 6개 모두 기대 상태 일치·두 프로젝트 각 3개 결과 혼합 0건·정확/닫힘/재사용 최종 assertion PASS — Zero 미해결이면 W2/#27도 미완료 유지
 
 CHECK-M0는 주간 계획 W7의 앱→정확한 결과 E2E와 수동·재연결·지원 환경 기준을 모두 만족한 뒤 판정한다. #29 저장 기반 선행이나 W1 통합만으로 게이트를 완료하지 않는다.
@@ -34,10 +34,10 @@ CHECK-M0는 주간 계획 W7의 앱→정확한 결과 E2E와 수동·재연결�
 - [ ] #19: IDEA 프로젝트 opt-in·JUnit 이벤트 전송 coordinator — PR #33 head `b110aa8`, 공식 IU-262 120/0/0/0·Verifier Compatible, push/PR CI 후 develop `683a79f` 병합. 실제 E2E 기준 때문에 이슈 #19 OPEN 유지
 - [x] #22: 서버 요청 deadline·동시 연결 상한 — PR #31 develop `5dafc241`, 원격 Swift 6.1.2 106/106·최신 push/PR 각 3 GREEN
 - [x] #28: Swift 6.1 조기 종료 false green 방지 — PR #30 develop `4d7a6f4`, 루트 96/96 완료 기록
-- [ ] #27: 실제 JUnit 6개·동시 실행·정확 탭 — VFS refresh 후 단일 실제 진단 진행, Pass descriptor-by-name null로 FAIL. exact/closed/reused·최종 semantic assertAll 미도달, 종료 관측 4건은 #37 수정 중
+- [ ] #27: 실제 JUnit 6개·동시 실행·정확 탭 — 기존 진단은 Pass descriptor-by-name null로 FAIL·exact/closed/reused와 최종 assertion 미도달. 11월 16일 executionId/handler 식별·assertion 순서의 harness 후속 조사만 완료, 미구현·새 IDE E2E 미실행
 - [ ] #29: SQLite·세션·앱 설정 복구 — head b9f744c에 develop 683a79f 일반 merge·dirty 21개 SHA 보존. unlocked 전체 검사 exit 1: Core 41/Bridge 64 PASS·UI 28 중 constructingSettings 포커스 1 FAIL. stop 경계 회귀 GREEN. metadata TEXT 두 cases RED 6 issues→corrupted 형식 검사 수정 뒤 후속 Core 41/Bridge 65 PASS·전체 UI/UUID bundle launch 미검증
 - [x] #35: no_tests 표시 문구 — PR #36 ba112473 병합·이슈 CLOSED, 표시 한 줄+4회귀·원격 Swift 6.1.2 110/110 완료. 실제 Zero 판정 해결과 구분
-- [ ] #37: JUnit 종료 증거 판정 — fix/#37-junit-terminal-evidence에서 Zero/Ignored/Missing/EarlyProtocolExit 실제 관측 불일치 수정 중
+- [ ] #37: JUnit 종료 증거 판정 — 무시/중단 중복 실패 집계 방지·빈 tree 완료 거절은 PR #42 `54c3cba` 병합. 11월 16일 OPEN 정정; actual Zero는 `UNKNOWN` 유지. 공개 runner callback 후보의 실행별 상관 신호·sandbox 검증과 실제 수용 기준 미완료
 - [ ] CHECK-M0: 지원 OS/IDE/JDK·라이브러리·API 제약과 ADR 갱신
 
 DEV-01a/b 증거는 [첫 패널 검증 기록](../docs/verification/m0-panel.md)에 있다. [PR #4](https://github.com/H1pal/Sidekick/pull/4)는 develop에 병합됐지만 DEV-01 전체는 DEV-01c 이후 완료한다. 2026-10-30 검증 후속 현황은 [최신 실행 기록](execution-log.md)을 따른다.
