@@ -1,5 +1,13 @@
 # Sidekick 개발 재개 주간 계획
 
+## 2026-11-23 / W2 준비 상태 (#45)
+
+W2 목표는 **2026-11-27 금요일 23:59 KST**의 #27 실제 JUnit 경로이며 미완료다. W1은 정식 `Approve` 증거 미확보로 미완료이고 #27/#37은 OPEN이다. 이번 GPT-6.1 Sol 작업은 읽기 전용 준비이며 제품 구현·새 제품 검사 0회, Astra 코드 리뷰 미실행이다. 부모 세션을 GPT-6.1 Sol로 지정·전환할 도구가 없어 모델 조건 충족을 보장할 수 없으므로 명시된 fallback에 따라 준비만 진행했다. Sol/Astra 하위 모델의 사용 가능 여부와 구분한다.
+
+다음 순서는 #27 dirty 7개 보존 → #37 수정이 없는 base `3998684`에 최신 develop 의존성 통합 → harness의 `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt` 두 파일에서 이름 조회를 실행별 ID/handler 식별로 바꾸고 positive exact 검사를 다음 실행 전에 수행하는 단위다. IU-262 바이너리의 일부 builder/ID 메서드 서명은 확인했으나 ID 부여·재할당 lifecycle과 API annotation은 미확인이다. 실행 전 ID 안정성을 보장할 수 없어 구현 전 source/lifecycle 검증이 필요하다. actual Zero는 별도 종료 신호 설계·sandbox EP 주입·실행별 상관 신호 실험이 필요하며 `UNKNOWN`을 유지한다.
+
+6개 기대 상태 일치·두 프로젝트 각 3개 결과 혼합 0건·exact/closed/reused 최종 assertion PASS 기준과 주간 날짜는 유지한다. W1 승인·Zero 종료 근거·실제 E2E가 남아 마감 위험이 있다. 수용 기준을 낮추거나 일정을 자동 순연하지 않는다. [실행 기록 반복 13](execution-log.md)의 원격 상태·보존 근거를 따르며 아래 11월 16일 상태와 이전 기록은 당시 snapshot으로 보존한다.
+
 기준일: 2026-11-14 · 상태 확인: 2026-11-16 · 계획 이슈: [#40](https://github.com/H1pal/Sidekick/issues/40) · 사용자 선택: **주 1개 핵심 작업**
 
 매주 금요일 **23:59 KST**에 검증 가능한 결과 1개를 마감한다. 첫 주는 11월 14~20일이다. 아래 날짜는 작업 목표이며 출시일 확약이 아니다. 휴일 주간도 같은 기준으로 두되 주간 점검에서 조정한다. 현재 실행 순서는 이 절을 따르고, 기존 패널 계획 원문은 아래에 보존한다. 제품 범위와 출시 게이트는 [로드맵](../docs/roadmap.md), 전체 백로그는 [작업 목록](todo.md), 증거는 [실행 기록](execution-log.md)을 따른다.

@@ -1,5 +1,13 @@
 # 개발 준비 점검
 
+## 2026-11-23 현재 확인 / W2 준비 (#45)
+
+W2의 #27 실제 JUnit 목표는 **2026-11-27 금요일 23:59 KST**이며 미완료다. W1 정식 `Approve` 증거도 미확보다. GPT-6.1 Sol은 읽기 전용 준비를 수행했고 제품 구현·새 제품 검사 0회, Astra 코드 리뷰 미실행이다. 부모 세션을 GPT-6.1 Sol로 지정·전환할 도구가 없어 조건 충족을 보장하지 못하므로 명시된 fallback에 따라 준비만 진행했다. Sol/Astra 하위 모델 사용 가능 여부와 구분한다.
+
+[PR #44](https://github.com/H1pal/Sidekick/pull/44)는 11월 16일 이미 병합됐다(head `a4ada791` → `77721c4`). 조회한 `reviews=[]`로 정식 승인 증거를 확보하지 못했으며 병합을 승인 대체로 쓰지 않는다. 최신 [PR run 43799910540](https://github.com/H1pal/Sidekick/actions/runs/43799910540)의 macos/plugin은 checkout에서 `Repository not found`·git exit 128로 실패하고 compile/test/package는 skipped다. 제품 검사 실패로 세지 않으며 정확한 인증·접근 원인은 미확정이다. 별도 [develop push 43799950074](https://github.com/H1pal/Sidekick/actions/runs/43799950074)는 3 jobs SUCCESS다.
+
+#27 base `3998684`에는 #37 수정이 없어 dirty 7개 보존 후 최신 develop 통합이 선행한다. 다음 harness 두 파일의 실행별 ID/handler 식별·positive exact 순서 개선과 Zero 종료 신호의 별도 설계·EP/상관 신호 실험은 미구현이다. IU-262 일부 바이너리 서명은 확인했으나 ID lifecycle/API annotation은 미확인으로 실행 전 ID 안정성을 보장할 수 없고 구현 전 source 검증이 필요하다. Zero `UNKNOWN`·#27/#37 OPEN·W1/W2·M0/MVP·출시 게이트 미완료를 유지한다. 수용 기준·날짜를 바꾸지 않으며 승인·Zero·실제 E2E 의존성으로 마감 위험이 있다. 11개 worktree, #27 dirty 7개·#29 dirty 21개와 source 30/30 SHA 일치 근거는 [실행 기록 반복 13](../tasks/execution-log.md)을 따른다. Notion 재조회·외부 쓰기는 없고 동기화 대기다. 아래 기록은 과거 snapshot으로 보존한다.
+
 ## 2026-11-16 현재 확인
 
 [PR #41](https://github.com/H1pal/Sidekick/pull/41)(head `9849450` → `4ad0ed4`)과 [PR #42](https://github.com/H1pal/Sidekick/pull/42)(head `f4eec3b` → `54c3cba`)는 11월 14일 이미 병합됐다. 최신 push·PR CI는 양쪽 모두 각 3개 SUCCESS다. 오늘 Astra의 병합 후 독립 코드 리뷰는 필수 수정 0건이며 동일 source SHA의 기존 focused 12개·전체 131개 XML을 재합산하고 공식 262 Verifier Compatible 근거를 재사용했다. 새 전체 검사·GUI 검사가 아니며, 조회한 두 PR의 `reviews=[]`만으로 과거 승인 부재를 단정하지 않는다. 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료이고, 오늘 리뷰는 소급 승인 근거가 아니다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 새 PR은 정식 승인 전 Draft·미병합을 유지한다.

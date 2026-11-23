@@ -2,6 +2,15 @@
 
 실제 구현·검증 증거가 있을 때만 완료 표시한다. 상세 범위와 의존성은 [로드맵](../docs/roadmap.md)을 따른다. 개발부터 실제 배포까지의 반복 순서는 [연속 실행 계획](continuous-plan.md), 근거와 질문 답변은 [실행 기록](execution-log.md)에 남긴다.
 
+## 2026-11-23 / W2 준비 상태 (#45)
+
+- [ ] W1: 정식 `Approve` 증거 확보 — 기존 병합과 구분하며 게이트 미완료
+- [ ] W2 / **2026-11-27 금요일 23:59 KST**: #27 실제 JUnit 6개·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 assertion PASS — actual Zero 종료 근거 포함, 기준·날짜 유지
+- [ ] #27 선행: dirty 7개 보존 후 base `3998684`에 최신 develop/#37 수정 통합; 이후 `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt`의 실행별 ID/handler 식별·positive exact 순서 수정 — IU-262 일부 바이너리 서명 확인, ID lifecycle/API annotation·실행 전 ID 안정성은 미확인으로 source 검증 필요
+- [ ] #37 Zero 후속: 종료 신호 별도 설계·sandbox EP/실행별 상관 신호 실험 — 제품 `UNKNOWN` 유지
+
+Sol의 읽기 전용 준비만 수행했다. 제품 구현·새 제품 검사 0회, Astra 코드 리뷰 미실행이며 W2 마감 위험이 있다. 부모 모델 지정·전환 도구 부재로 모델 조건 충족을 보장하지 못해 fallback을 적용했다. [실행 기록 반복 13](execution-log.md)에 PR #44의 이미 병합된 사실·최신 PR checkout 실패와 develop push 3 SUCCESS를 분리했다. #27/#37 OPEN·#43 CLOSED, 11개 worktree와 source 30/30 SHA 보존 근거를 기록했으며 아래 과거 상태·완료 표시는 그대로 보존한다.
+
 ## 2026-11-14 재개: 현재 주간 작업
 
 사용자 선택은 주 1개 핵심 작업이다. **매주 금요일 23:59 KST**, 첫 마감은 2026-11-20이다. 16주 목표·수용 기준·의존성·차단 대응은 [주간 계획](plan.md)을 따른다. 아래 전체 백로그와 과거 검사 기록은 보존하며 새 증거 없이 완료로 바꾸지 않는다.

@@ -384,3 +384,38 @@ worktree snapshot은 11개이며 dirty source는 #27 7개·#29 21개다. `backup
 W1의 검사·CI·기존 코드 병합·오늘 Astra 리뷰는 개별 완료로 표시하고 정식 승인 게이트는 미완료로 둔다. actual Zero·#37 전체·#27 실제 시나리오/동시 실행/정확 탭·#29 포커스/전체 검사·CHECK-M0/M1·물리 장비/최소 OS·최종 자산·성능/2시간 사용·정식 서명/공증·실제 배포는 남아 있다. 주 1개 핵심 작업·첫 마감 2026-11-20 금요일 23:59 KST·조건부 출시 일정은 유지한다. Q-02/03/04는 기존 답변 대기이며 Notion은 오늘 재조회·외부 쓰기 없이 올바른 SideKick 연결 후 동기화 대기다.
 
 문서 검증: 허용된 5개 파일만 변경했으며 로컬 Markdown 링크 48개 누락 0, `git diff --check` 통과, 기존 실행 기록 prefix의 길이·SHA·byte 동일 보존과 W1/#27/#37 미완료 표시를 확인했다. 원격 링크 재접속·제품 검사·GUI 실행은 이 문서 검증에 포함하지 않는다. 커밋·PR 처리는 Git 담당에게 인계한다.
+
+## 2026-11-23 / 반복 13 / W2 읽기 전용 준비와 상태 정정
+
+문서 작업은 [#45](https://github.com/H1pal/Sidekick/issues/45)의 `feature/#45-w2-preparation-status`, 최신 develop `77721c414f2418d8ab2038ab525f88eae3d9cb74` 기준이다. 현재 clock 조회는 **2026-11-23 09:00:49 KST (00:00:49 UTC)**다. 허용 범위는 plan·todo·readiness·이 기록 4개이며 기존 실행 기록 **66,079 bytes·SHA256 `1e603c162fb569141f2bead8c4a1dea642c153bc15faf19ad6d4197be383e9f5`**를 prefix로 보존한다. 앞선 Draft·CI 대기는 당시 snapshot이며 아래 최신 확인과 구분한다.
+
+### 원격 병합·CI 분류
+
+문서 담당은 `build/proofs/weekly-20261123/`의 `remote-snapshots.json`, `source-preservation.json`, `sol-prep.md`, `git-handoff.md`와 `ci44-macos.log`·`ci44-plugin.log`를 직접 읽었다. [PR #44](https://github.com/H1pal/Sidekick/pull/44)는 head `a4ada791aff12edffc2f026c734db74e55ff6af7` → merge `77721c4`로 **2026-11-16 12:44:27 KST**에 이미 병합됐다. 오늘 새 병합이 아니다. 조회한 `reviews=[]`로 정식 독립 `Approve` 증거를 확보하지 못했다. 과거 승인 부재를 단정하거나 병합 사실을 승인 근거로 쓰지 않는다. 부모/Git 담당 인계상 #27/#37은 OPEN, #43은 CLOSED다.
+
+| 원격 run | 확인 결과 | 해석 범위 |
+| --- | --- | --- |
+| [PR #44 최신 43799910540](https://github.com/H1pal/Sidekick/actions/runs/43799910540) | branch-policy SUCCESS; macos/plugin checkout FAILURE, 두 로그 각각 `Repository not found` 3회·git exit 128 | checkout/access 인프라 실패. compile/test/package skipped·두 job의 제품 검사 실행 0회이며 검사 실패 2건이나 실패 0건 통과로 세지 않음 |
+| [develop push 43799950074](https://github.com/H1pal/Sidekick/actions/runs/43799950074) | branch-policy·macos·plugin 각 SUCCESS | 별도 push의 원격 성공이며 위 PR run 실패를 PASS로 바꾸지 않음 |
+
+두 실패 로그의 fetch 대상은 `refs/remotes/pull/44/merge`이며 제품 checkout 완료 전 중단됐다. Sol의 독립 로그 검토도 동일하게 분류했다. 정확한 자격 증명·권한·가시성 원인은 이 오류만으로 확정할 수 없으며 설정/인증을 변경하지 않았다. 보존된 성공 run은 새 로컬 제품 검사나 #27 실제 JUnit 수용 검사를 뜻하지 않는다.
+
+### Sol 준비 결과와 다음 구현 의존성
+
+GPT-6.1 Sol이 읽기 전용 준비를 수행했다. 부모 세션을 GPT-6.1 Sol로 지정·전환할 도구가 없어 사용자 모델 조건 충족을 보장할 수 없으므로 명시된 fallback 규칙에 따라 준비만 진행했다. Sol/Astra 하위 모델 자체의 사용 가능 여부와 구분한다. **이번 제품 구현 0건·새 제품 검사 0회·Astra 코드 리뷰 미실행**이며 개발 완료로 표시하지 않는다. SDK/Java 설치 확인은 빌드·호환성 검증이 아니고 과거 focused 12·전체 131·Verifier/runner 근거를 새 실행으로 바꾸지 않는다.
+
+#27 worktree의 base `3998684`에는 병합된 #37 수정이 없다. dirty 7개 보존 후 Git 담당이 최신 develop 의존성을 통합해야 한다. 그 뒤 첫 구현 단위는 integration harness의 `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt` 두 파일이다. 이름 조회를 실행별 executionId/handler 연계로 바꾸고 Pass/Fail positive exact assertion을 다음 실행 전에 배치하되 실제 descriptor trace·closed/reused 거절과 선택 불변 검사를 유지한다. IU-262 바이너리에서 일부 builder/ID 메서드 서명은 확인했으나 source 수준의 ID 부여·재할당 lifecycle과 API annotation은 미확인이다. 실행 전 ID의 안정성·nonzero를 보장할 수 없어 구현 전에 source/lifecycle을 검증한다. production 결과 탐색·Swift·계약 변경은 이번 준비에서 배정하지 않았다.
+
+둘째 단위인 actual Zero 종료 신호는 별도 설계·소유권·검증이 필요하다. test-only sandbox EP 주입과 안전한 실행별 child→IDE 상관 신호를 먼저 실험한다. name만 전달하는 callback·빈 tree·exit 0·SDK final만으로 `NO_TESTS`를 만들지 않으며 현재 제품 `UNKNOWN`을 유지한다. 실제 integrationTest·공식 Java 25 focused/full·build/Verifier·정상 IDE 종료/소유 프로세스 정리 검증은 남아 있다.
+
+### 보존·마감·남은 검증
+
+현재 Git worktree 조회는 11개다. `source-preservation.json`의 기존 source 30/30은 backup/current SHA 대조가 모두 일치하며 Sol도 #27 7/7·#29 21/21 dirty source의 보존 일치를 확인했다. 이 문서 작업은 해당 파일·refs·MIT LICENSE·PRIVATE 설정을 변경하지 않는다. Sol의 준비에서는 과거 131개 검사 XML의 source provenance를 새로 재계산하지 않았으므로 새 동일성 인증을 주장하지 않는다.
+
+W1 정식 `Approve` 증거 미확보·#37 전체·actual Zero·W2/#27은 미완료다. W2 마감은 **2026-11-27 금요일 23:59 KST**, 수용 기준은 Zero 종료 근거 포함 6개 기대 상태 일치·두 프로젝트 각 3개 결과 혼합 0건·exact/closed/reused 최종 assertion PASS로 유지한다. 승인·최신 의존성 통합·Zero 신호·실제 E2E가 남아 마감 위험이 있다. 수용 기준을 낮추거나 일정을 자동 순연하지 않는다. #29 포커스/전체 검사·M0/MVP·수동 장비·최소 OS·정식 서명/공증·실제 배포도 완료로 바꾸지 않는다.
+
+Q-02/03/04는 기존 답변 대기다. 오늘 Notion 재조회·외부 쓰기는 없고 올바른 SideKick 연결 후 동기화 대기를 유지한다. 문서 검증은 로컬 링크·diff·기존 기록 prefix 보존으로 한정하며 제품 빌드/테스트·GUI·실제 IDE·원격 링크 재접속은 수행하지 않는다. 검증 결과와 파일 소유권은 부모/Git 담당에게 인계한다.
+
+SDK 후속 근거: `sol-prep.md` appendix의 공식 IU-262/Java 25 `javap` 조회로 `build()`·`build(callback)`·`buildAndExecute()`·`assignNewExecutionId()`·`getExecutionId()` 서명을 확인했으나 source/src archive 525개에 관련 source가 없어 lifecycle/API annotation은 미검증이며 새 제품 검사·실제 IDE 실행은 없다.
+
+문서 검증 결과: 허용된 4개 파일만 변경, 로컬 Markdown 링크 35개 누락 0, `git diff --check` 통과다. plan·todo·readiness에서 신규 절을 제외한 과거 본문은 byte 동일하며 실행 기록의 기존 66,079-byte prefix·위 SHA256도 일치한다. source 보존 proof의 30/30 일치 값을 확인했으며 제품 파일을 새로 해시·검사한 결과와 구분한다. 문서 쓰기를 종료하고 부모/Git 담당에게 소유권을 반환한다.
