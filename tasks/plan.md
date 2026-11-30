@@ -1,5 +1,11 @@
 # Sidekick 개발 재개 주간 계획
 
+## 2026-11-30 / 지연 #27 우선과 실행 ID 조사 (#45)
+
+W2/#27의 **2026-11-27 마감은 미달**이다. 이번 주 핵심 결과는 지연된 #27 실제 JUnit 경로이며 재목표 마감은 **2026-12-04 금요일 23:59 KST**다. 원래 W3/#29는 보류·지연 위험으로 두고 후속 일정은 재계획이 필요하다. 아래 역사적 주간표를 일괄 순연하지 않는다. 수용 기준은 Zero 종료 근거 포함 6개 상태 일치·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 assertion PASS로 유지한다.
+
+Sol 조사에서 기본 fallback build의 ID 0·실행 시 부여/재할당·재사용 descriptor의 새 ID/이전 handler 공존을 확인했다. 다음 단위는 #27 dirty 7개 보존 → 최신 develop/#37 통합 → `JUnitJourneyIntegrationTest.kt`·`IdeRemotes.kt`에서 실제 실행 후 ID+fresh handler+현재 descriptor membership/root ID 일치를 검증하는 harness 수정이다. positive exact는 다음 실행 전에 수행하고 closed/reused의 실제 제거·재사용·옛 key 거절·nonnull 선택 불변을 유지한다. callback Driver 전달·원격 동일성·공식 source/지원 계약은 미검증이라 후보를 구현 확정으로 쓰지 않는다. 부모 모델 조건 미확인으로 이번은 fallback 준비이며 제품 구현·새 제품 검사 0회, Astra 제품 코드 리뷰 미실행이다. actual Zero `UNKNOWN`·W1 승인·#27/#37 미완료와 [기존 Draft PR #46](https://github.com/H1pal/Sidekick/pull/46)·#45 재사용 근거는 [실행 기록 반복 14](execution-log.md)를 따른다. 아래는 당시 snapshot으로 보존한다.
+
 ## 2026-11-23 / W2 준비 상태 (#45)
 
 W2 목표는 **2026-11-27 금요일 23:59 KST**의 #27 실제 JUnit 경로이며 미완료다. W1은 정식 `Approve` 증거 미확보로 미완료이고 #27/#37은 OPEN이다. 이번 GPT-6.1 Sol 작업은 읽기 전용 준비이며 제품 구현·새 제품 검사 0회, Astra 코드 리뷰 미실행이다. 부모 세션을 GPT-6.1 Sol로 지정·전환할 도구가 없어 모델 조건 충족을 보장할 수 없으므로 명시된 fallback에 따라 준비만 진행했다. Sol/Astra 하위 모델의 사용 가능 여부와 구분한다.

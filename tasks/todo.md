@@ -1,5 +1,14 @@
 # Sidekick 작업 목록
 
+## 2026-11-30 / 지연 #27 우선 (#45)
+
+- [ ] W2/#27 — **11월 27일 마감 미달**, 재목표 마감 **2026-12-04 금요일 23:59 KST**: Zero 종료 근거 포함 6개 기대 상태·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 PASS
+- [ ] #27 선행 — dirty 7개 보존 후 최신 develop/#37 통합; 두 harness 파일의 실행 후 ID+fresh handler+현재 membership/root ID·positive exact 순서·closed/reused nonnull 선택 불변 검증
+- [ ] #37 actual Zero — 실행별 종료 신호 별도 설계·sandbox 검증, 현재 `UNKNOWN` 유지
+- [ ] W1 정식 독립 `Approve` 확보; 원래 W3/#29는 #27 우선으로 보류·지연 위험, 후속 일정 재계획
+
+Sol의 새 IU-262 바이트코드 근거는 실행 전 ID·ID 단독 식별이 안전하지 않음을 보여주며 원격 Driver·객체 동일성·공식 source 계약·실제 E2E는 미검증이다. 부모 모델 조건을 확인·선택할 도구가 없어 fallback 준비만 수행했다. 제품 구현·새 제품 검사 0회, Astra 제품 코드 리뷰 미실행이다. [기존 Draft PR #46](https://github.com/H1pal/Sidekick/pull/46)·#45·[실행 기록 반복 14](execution-log.md)에 새 근거를 남기며 아래 과거 날짜·기록·수용 기준은 보존한다.
+
 실제 구현·검증 증거가 있을 때만 완료 표시한다. 상세 범위와 의존성은 [로드맵](../docs/roadmap.md)을 따른다. 개발부터 실제 배포까지의 반복 순서는 [연속 실행 계획](continuous-plan.md), 근거와 질문 답변은 [실행 기록](execution-log.md)에 남긴다.
 
 ## 2026-11-23 / W2 준비 상태 (#45)
