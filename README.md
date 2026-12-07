@@ -6,13 +6,21 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 ## 현재 상태
 
-2026-10-24 확인 기준, 첫 macOS 패널과 IDEA JUnit 관찰기, 공통 계약·상태 환원기, 인증된 loopback 서버와 IDEA HTTP 클라이언트를 `develop`에 병합했다. 64pt 패널, 메뉴 바의 숨김·표시·위치 복구·종료와 화면 변경 시 위치 제한이 동작한다. 패널의 드래그·전체 화면·물리 모니터 제거·VoiceOver 수동 검증은 남아 있다.
+2026-11-14 개발을 재개했다. 사용자 선택에 따라 **주 1개 핵심 작업, 매주 금요일 23:59 KST 마감**으로 [주간 계획](tasks/plan.md)을 세웠다. 첫 목표는 11월 20일까지 기존 #37 종료 증거 수정의 재검증·리뷰·통합이다. actual Zero와 실제 JUnit E2E·저장/설정·최종 캐릭터·정식 배포는 남아 있다. 2027-03-05 게시 목표는 모든 출시 게이트와 외부 준비를 통과할 때만 유효하다.
 
-[#14 세션 API / PR #21](https://github.com/H1pal/Sidekick/pull/21)은 `d2a1360`, [#15 IDEA 클라이언트 / PR #23](https://github.com/H1pal/Sidekick/pull/23)은 `db74784`로 병합했다. 서버는 인증된 health·등록·heartbeat·snapshot·events와 소유권·중복 처리·재시작 검증을 제공한다. 클라이언트는 PasswordSafe·안전한 discovery 읽기·loopback HTTP 전송과 응답 크기·시간 제한·취소·오류 분류를 제공한다. 공통 fixture 10개를 양쪽에서 검증했다. 이는 라이브러리 구현이며 제품의 실제 JUnit 연결 완료를 뜻하지 않는다.
+2026-11-16 확인: 문서 [PR #41](https://github.com/H1pal/Sidekick/pull/41)과 코드 [PR #42](https://github.com/H1pal/Sidekick/pull/42)는 11월 14일 이미 병합됐고 최신 push·PR CI는 각각 3개 SUCCESS다. 오늘 Astra의 병합 후 코드 리뷰는 필수 수정 0건이나 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 actual Zero·#27은 미완료다. 오늘의 공개 종료 API·정확 탭 조사는 구현이나 실제 IDE E2E 통과가 아니다. 근거와 검증 범위는 [실행 기록](tasks/execution-log.md)의 반복 12를 따른다.
 
-원본 작업 폴더를 소스·Git·기존 refs 보존 후 `develop` `db74784`까지 ff-only 동기화했다. 실제 루트에서 Swift 74개(Core 39+AppKit 3+Bridge 32), Kotlin 84개, 앱·플러그인 빌드와 개발용 패키지·strict codesign 검증이 통과했다. 앱의 시작·연결 관리·상태 표시 [#18](https://github.com/H1pal/Sidekick/issues/18)과 IDEA 프로젝트 연결·JUnit 전송 coordinator [#19](https://github.com/H1pal/Sidekick/issues/19)는 별도 worktree에서 구현·검증 중이다. 아직 병합하지 않았으며 병합된 루트 앱은 IDEA 미연결 상태를 표시한다.
+재개 전 루트는 `develop d3f89e8` clean이며 기존 #27/#29/#37 미커밋 소스를 백업·보존했다. 아래는 날짜별 과거 검사 기록으로, 최신 HEAD를 새로 검사했다는 뜻이 아니다. 최신 결과는 [실행 기록](tasks/execution-log.md)에 별도로 추가한다.
 
-실제 JUnit GUI 6개 시나리오·정확한 실행 결과 복귀, SQLite 저장·보존 기간, 선반·접근성·성능·정식 서명·공증·배포 검증은 남아 있다. M0와 MVP 전체를 완료로 표시하지 않는다. [연속 실행 계획](tasks/continuous-plan.md)에 따라 개발과 배포를 이어가며 단계별 근거와 질문을 [실행 기록](tasks/execution-log.md)에 남긴다.
+2026-10-29 07:42 KST(10월 28일 22:42 UTC) 상태 snapshot 기준, 루트는 clean한 `develop` `683a79f`다. 이 HEAD에서 새 제품 검사를 실행했다는 뜻은 아니다. 앱의 브리지 시작·연결 관리·프로젝트 상태 표시 [#18 / PR #26](https://github.com/H1pal/Sidekick/pull/26)은 `21556ee`, Swift 검사 조기 종료를 바로잡은 [#28 / PR #30](https://github.com/H1pal/Sidekick/pull/30)은 `4d7a6f4`, 서버 요청 deadline·동시 연결 상한 [#22 / PR #31](https://github.com/H1pal/Sidekick/pull/31)은 `5dafc241`로 병합했다.
+
+루트 `4d7a6f4`에서 Swift 96/96 완료를 확인했다. 후속 #22 head `a19ddbd`는 원격 Swift 6.1.2에서 106/106 고유 테스트(UI 21+Core 39+Bridge 46), parameterized case 100개, 완료 run 1개를 기록했다. 종료 코드 0만으로 통과를 판정하지 않고 발견·완료 집계와 완료 run을 대조한다. 같은 head의 push·PR CI는 각각 3개 GREEN 후 병합됐다. 이 원격 106개 결과를 최신 루트에서 새로 실행한 결과로 표현하지 않는다.
+
+IDEA coordinator [#19 / PR #33](https://github.com/H1pal/Sidekick/pull/33)은 head `b110aa8f9b8300ecbab6c7659c19cc995174bb51`를 CI 6개 통과 후 develop `683a79fa13043592c252e7c8dbf722f04d49707d`로 병합했다. 실제 E2E 기준이 남아 이슈 #19는 [OPEN을 유지](https://github.com/H1pal/Sidekick/issues/19#issuecomment-6471061372)한다. 공식 IU-262.10315.125에서 Kotlin 120개(실패/오류/skip 0)와 Plugin Verifier Compatible을 확인했다. 실제 JUnit 검증 #27은 Pass 후 두 번째 Fail 실행 전에 fixture SDK/VirtualFile 오류로 중단됐고, Zero의 이전 RED도 미해결이다. 이후 공개 VFS refresh API·명시적 NO_LOCK 보완은 compile GREEN과 handoff를 확인했으나 actual Zero·동시 실행·정확 탭은 아직 재검증하지 않았다. 여섯 시나리오·동시 실행·정확한 결과 탭 복귀 완료가 아니다.
+
+저장·앱 설정 #29는 복구한 소스로 SQLite·세션·TCP 경계 후속 15개와 Core 2개가 통과했다. 선택 복원의 `lastState != nil` 좁은 수정 뒤 preference 5개·신규 panel 2개도 통과했지만, 같은 14개 filter에서는 기존 포커스 테스트의 assertion 두 개가 실패했다. 미동결·미병합이며 #28 async host가 없는 옛 base에 최신 develop을 일반 merge한 뒤 재검증할 예정이다. 전체 저장·복구·앱 통합 완료로 표시하지 않는다. 10월 28일 사라진 worktree는 Git registry/objects와 성공한 쓰기 결과의 제한된 AST 해석으로 복구했다. 복원한 #29 18개·#27 7개 파일의 backup SHA를 대조했고 과거 명령을 통째로 재실행하지 않았다.
+
+설치된 일상용 IDEA는 IU-263.7307.44로 바뀌었지만 공식 검증 대상은 IU-262.10315.125를 유지한다. 263의 정식 지원은 확정하지 않았다. F-01~09 전 범위, 결과 명령·링크 CRUD·reset/recovery·최종 자산/상태 애니메이션·48/64/80pt·접근성·최소 OS 실기·성능/2시간 사용·Developer ID/공증·실제 배포가 남아 있다. M0와 MVP 전체는 진행 중이다. [연속 실행 계획](tasks/continuous-plan.md)과 [실행 기록](tasks/execution-log.md)에서 근거와 남은 검증을 추적한다.
 
 ## 핵심 경험
 
@@ -55,7 +63,7 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 | [개발·배포 계획](https://app.notion.com/p/3fd925cab09c8124a33ed2ff2432382d) | M0~M3, 개발 의존성, 배포 |
 | [결정·리스크·참고 자료](https://app.notion.com/p/3fd925cab09c81659da6ca4cbdd37908) | ADR, 미확정 사항, 참고 사례 |
 
-2026-10-24 부모가 Notion 연결을 다시 확인했으나 승인된 SideKick 워크스페이스와 달라 외부 문서를 수정하지 않았다. 최신 Notion을 열람·동기화했다고 주장하지 않으며, 로드맵·진행 상태는 로컬 문서에 반영한다. Notion 대조·갱신은 올바른 워크스페이스 연결 후 수행한다.
+마지막 Notion 연결 확인은 2026-10-24이며 승인된 SideKick 워크스페이스와 달라 외부 문서를 수정하지 않았다. 2026-10-28에는 다시 조회하거나 외부 쓰기를 하지 않았다. 최신 Notion을 열람·동기화했다고 주장하지 않으며, 로드맵·진행 상태는 로컬 문서에 반영한다. Notion 대조·갱신은 올바른 워크스페이스 연결 후 수행한다.
 
 - [전체 로드맵](docs/roadmap.md) · [개발 준비 점검](docs/readiness.md)
 - [M0 기술 검증 계획](docs/m0-plan.md) · [구현 계획](tasks/plan.md) · [작업 목록](tasks/todo.md)
@@ -74,6 +82,6 @@ cd /Users/gmlvkf282/Desktop/Sidekick
 open -g "build/Sidekick Dev.app"
 ```
 
-화면 오른쪽 아래의 발바닥은 임시 외형이다. 메뉴 막대의 발바닥에서 동반자 숨기기·보이기, 기본 위치로 복구, Sidekick 종료를 선택할 수 있다. 현재는 IDEA 미연결 상태만 표시한다. 위치와 숨김 상태는 아직 저장하지 않는다.
+화면 오른쪽 아래의 발바닥은 임시 외형이다. 메뉴 막대의 발바닥에서 동반자 숨기기·보이기, 기본 위치로 복구, Sidekick 종료를 선택할 수 있다. 앱은 병합된 #18의 브리지와 연결 관리·프로젝트 상태 표시를 제공한다. #19 coordinator 구현은 병합됐지만 실제 E2E 이슈는 OPEN이며 위치·숨김 등 영구 설정은 #29에서 검증 중이다. 실제 JUnit 연결 완료로 해석하지 않는다.
 
 패키지는 로컬 개발용 ad-hoc 서명이며 공개 배포용 공증을 받지 않았다. 빌드 결과는 `apps/macos/.build`와 `build/`에 생성한다. 필요하면 `SIDEKICK_BUILD_PATH`로 Swift 빌드 경로를 지정할 수 있다.

@@ -33,8 +33,8 @@ extension CompanionPanelTests {
     await controller.stop()
   }
 
-  @Test func explicitSettingsActionFocusesOnlyTheSettingsWindow() throws {
-    try withAppKitEventLoop {
+  @Test func explicitSettingsActionFocusesOnlyTheSettingsWindow() async throws {
+    try await withAppKitEventLoop {
       let frontmost = try #require(NSWorkspace.shared.frontmostApplication)
       let controller = makeController(FakeCompanionBridge())
       let settings = ConnectionWindow(controller: controller)
@@ -238,22 +238,23 @@ private func pumpAppKitEvents(for duration: TimeInterval) {
 }
 
 @MainActor
-private func withAppKitEventLoop(_ body: @escaping @MainActor () throws -> Void) throws {
-  // The Swift Testing async entry point owns an outer CFRunLoop. Run the
-  // activation inside NSApplication's own event loop, matching the real app,
-  // so AppKit's wake/stop operations do not stop the outer test runner.
-  var result: Result<Void, Error>?
-  CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue) {
-    result = Result { try body() }
-    NSApplication.shared.stop(nil)
-    if let event = NSEvent.otherEvent(
-      with: .applicationDefined, location: .zero,
-      modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
-      subtype: 0, data1: 0, data2: 0)
-    {
-      NSApplication.shared.postEvent(event, atStart: true)
-    }
+private func withAppKitEventLoop(_ body: @escaping @MainActor () throws -> Void) async throws {
+  if NSApplication.shared.isRunning {
+    try body()
+    return
   }
-  NSApplication.shared.run()
-  try #require(result).get()
+  // The test process needs AppKit's event loop for activation and later async
+  // tests. Keep one loop for the process lifetime; stopping it also wakes/stops
+  // the outer async-main run loop on Swift 6.1 before later tests can finish.
+  try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+    // Enter from a CF callout, not a main-queue block: async tests must be able
+    // to reenter the main dispatch queue while AppKit pumps events.
+    CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue) {
+      CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue) {
+        continuation.resume(with: Result { try body() })
+      }
+      NSApplication.shared.run()
+    }
+    CFRunLoopWakeUp(CFRunLoopGetMain())
+  }
 }

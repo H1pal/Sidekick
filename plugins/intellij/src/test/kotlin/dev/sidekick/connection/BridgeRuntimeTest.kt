@@ -85,7 +85,12 @@ class BridgeRuntimeTest {
             val owner=CoroutineScope(SupervisorJob()+Dispatchers.Default);val backend=Credentials();val handle=UUID.randomUUID();backend.values[handle]="a".repeat(64)
             val runtime=BridgeConnectionRuntime(owner,handle,path,BridgeTokenStore(backend),"0.1","262")
             try {
-                runtime.setProject(project,"sample",true);withTimeout(5000){first.await()};delay(100)
+                runtime.setProject(project,"sample",true);withTimeout(5000){first.await()}
+                // The fake server writing 401 is earlier than the runtime processing it.
+                withTimeout(5000) {
+                    while (runtime.status() != ConnectionStatus.AUTHENTICATION_REQUIRED) delay(5)
+                }
+                delay(100)
                 assertEquals(ConnectionStatus.AUTHENTICATION_REQUIRED,runtime.status());assertEquals(1,tcp.requests.size)
                 runtime.replaceToken(BridgeToken.parse("b".repeat(64))).join();withTimeout(5000){second.await()}
                 assertEquals("b".repeat(64),backend.values[handle]);runtime.deleteToken().join();assertFalse(backend.values.containsKey(handle))
