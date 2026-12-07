@@ -84,4 +84,4 @@ jobs:
             plugins/intellij/gradle.properties
             plugins/intellij/gradle/wrapper/gradle-wrapper.properties
       - name: Test and package plugin against official IDEA 2026.2.2 SDK
-        run: ./scripts/check-plugin.sh -PideaPath=
+        run: ./scripts/check-plugin.sh -PideaPath= compileIntegrationTestKotlin

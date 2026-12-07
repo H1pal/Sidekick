@@ -1,5 +1,5 @@
 package dev.sidekick.integration.fixture;
 /** Terminates only a native JUnit child JVM before JUnitStarter can emit any test protocol. */
 public final class EarlyExitAgent {
-    public static void premain(String arguments) { Runtime.getRuntime().halt(0); }
+    public static void premain(String arguments) { Runtime.getRuntime().halt(arguments == null || arguments.isEmpty() ? 0 : Integer.parseInt(arguments)); }
 }

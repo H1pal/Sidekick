@@ -63,7 +63,7 @@ val integrationTest by intellijPlatformTesting.testIdeUi.registering {
         classpath = integrationTestSources.runtimeClasspath
         useJUnitPlatform()
         maxParallelForks = 1
-        systemProperty("sidekick.integration.root", layout.buildDirectory.dir("integration-owned").get().asFile.absolutePath)
+        systemProperty("sidekick.integration.root", providers.gradleProperty("sidekick.integration.root").getOrElse(layout.buildDirectory.dir("integration-owned").get().asFile.absolutePath))
         systemProperty("sidekick.integration.samples", rootProject.file("../../samples/junit").absolutePath)
         testLogging { events("passed", "failed", "skipped") }
     }

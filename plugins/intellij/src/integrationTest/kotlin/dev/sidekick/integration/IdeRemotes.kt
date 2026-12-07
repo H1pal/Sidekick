@@ -33,8 +33,6 @@ internal interface RunManagerRemote { fun findConfigurationByName(name: String):
 @Remote("com.intellij.execution.Executor") internal interface ExecutorRemote
 @Remote("com.intellij.execution.executors.DefaultRunExecutor")
 internal interface RunExecutorRemote { fun getRunExecutorInstance(): ExecutorRemote }
-@Remote("com.intellij.execution.ProgramRunnerUtil")
-internal interface ProgramRunnerRemote { fun executeConfiguration(project: Project, settings: SettingsRemote, executor: ExecutorRemote) }
 @Remote("com.intellij.execution.ui.RunContentManager")
 internal interface ContentManagerRemote {
     fun getSelectedContent(): DescriptorRemote?
@@ -44,9 +42,9 @@ internal interface ContentManagerRemote {
 @Remote("com.intellij.execution.ui.RunContentDescriptor")
 internal interface DescriptorRemote {
     fun getExecutionId(): Long
-    fun getRunConfigurationName(): String?
     fun getProcessHandler(): HandlerRemote?
     fun getExecutionConsole(): ConsoleRemote?
+    fun getAttachedContent(): ContentRemote?
 }
 @Remote("com.intellij.execution.process.ProcessHandler")
 internal interface HandlerRemote { fun isProcessTerminated(): Boolean; fun destroyProcess(); fun getExitCode(): Int? }
@@ -58,7 +56,7 @@ internal interface ProjectUtilRemote { fun openOrImport(path: String, projectToC
 internal interface EnvironmentBuilderRemote {
     fun create(executor: ExecutorRemote, settings: SettingsRemote): EnvironmentBuilderRemote
     fun contentToReuse(descriptor: DescriptorRemote): EnvironmentBuilderRemote
-    fun buildAndExecute()
+    fun build(): EnvironmentRemote
 }
 
 @Remote("com.intellij.execution.testframework.sm.runner.ui.SMTRunnerConsoleView", plugin = "dev.sidekick.ide")
@@ -83,7 +81,7 @@ internal interface OptInRemote { fun getEnabled(): Boolean }
 @Remote("com.intellij.openapi.roots.ProjectRootManager")
 internal interface ProjectRootsRemote { fun getProjectSdk(): SdkRemote? }
 @Remote("com.intellij.openapi.projectRoots.Sdk")
-internal interface SdkRemote { fun getHomePath(): String?; fun getHomeDirectory(): SdkHomeRemote? }
+internal interface SdkRemote { fun getHomeDirectory(): SdkHomeRemote? }
 @Remote("com.intellij.openapi.vfs.VirtualFile")
 internal interface SdkHomeRemote { fun isValid(): Boolean }
 
@@ -91,4 +89,22 @@ internal interface SdkHomeRemote { fun isValid(): Boolean }
 internal interface LocalFileSystemRemote {
     fun getInstance(): LocalFileSystemRemote
     fun refreshAndFindFileByPath(path: String): SdkHomeRemote?
+}
+
+@Remote("com.intellij.execution.runners.ExecutionEnvironment")
+internal interface EnvironmentRemote {
+    fun getProject(): Project
+    fun getRunner(): RunnerRemote
+    fun getExecutionId(): Long
+    fun getContentToReuse(): DescriptorRemote?
+}
+@Remote("com.intellij.execution.runners.ProgramRunner")
+internal interface RunnerRemote { fun execute(environment: EnvironmentRemote) }
+@Remote("com.intellij.ui.content.Content") internal interface ContentRemote
+@Remote("java.lang.Object") internal interface ObjectRemote
+@Remote("java.util.IdentityHashMap")
+internal interface IdentityMapRemote {
+    fun clear()
+    fun put(key: Any?, value: Int): Int?
+    fun containsKey(key: Any?): Boolean
 }

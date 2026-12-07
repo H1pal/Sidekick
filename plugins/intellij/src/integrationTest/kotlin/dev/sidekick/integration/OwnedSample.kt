@@ -40,10 +40,11 @@ internal object OwnedSample {
         write("sample.iml", """<module type="JAVA_MODULE" version="4"><component name="NewModuleRootManager" inherit-compiler-output="true"><exclude-output/><content url="file://${'$'}MODULE_DIR${'$'}"><sourceFolder url="file://${'$'}MODULE_DIR${'$'}/src/test/java" isTestSource="true"/><excludeFolder url="file://${'$'}MODULE_DIR${'$'}/target"/></content><orderEntry type="inheritedJdk"/><orderEntry type="sourceFolder" forTests="false"/><orderEntry type="module-library" scope="TEST"><library><CLASSES>$libraries</CLASSES><JAVADOC/><SOURCES/></library></orderEntry></component></module>""")
         write(".idea/compiler.xml", """<project version="4"><component name="CompilerConfiguration"><bytecodeTargetLevel target="25"/></component></project>""")
         val earlyAgent = earlyExitAgent()
-        val cases = listOf("PassScenario", "FailScenario", "CancelScenario", "ZeroScenario", "IgnoredScenario", "MissingResultScenario", "EarlyProtocolExit")
+        val cases = listOf("PassScenario", "FailScenario", "CancelScenario", "ZeroScenario", "IgnoredScenario", "MissingResultScenario", "EarlyProtocolExit", "ProcessErrorScenario")
         (cases + listOf("ConcurrentOne", "ConcurrentTwo", "ConcurrentThree")).forEach { config ->
-            val clazz = when { config.startsWith("Concurrent") -> "CancelScenario"; config == "EarlyProtocolExit" -> "PassScenario"; else -> config }
-            val vm = if (config == "EarlyProtocolExit") "<option name=\"VM_PARAMETERS\" value=\"-javaagent:&amp;quot;${earlyAgent}&amp;quot;\"/>".replace("&amp;quot;", "&quot;") else ""
+            val clazz = when { config.startsWith("Concurrent") -> "CancelScenario"; config == "EarlyProtocolExit" || config == "ProcessErrorScenario" -> "PassScenario"; else -> config }
+            val agentArgument = if (config == "ProcessErrorScenario") "=17" else ""
+            val vm = if (config == "EarlyProtocolExit" || config == "ProcessErrorScenario") "<option name=\"VM_PARAMETERS\" value=\"-javaagent:&amp;quot;${earlyAgent}${agentArgument}&amp;quot;\"/>".replace("&amp;quot;", "&quot;") else ""
             write(".run/$config.run.xml", """<component name="ProjectRunConfigurationManager"><configuration default="false" name="$config" type="JUnit" factoryName="JUnit" allowRunningInParallel="true"><module name="sample"/><option name="MAIN_CLASS_NAME" value="dev.sidekick.sample.$clazz"/><option name="TEST_OBJECT" value="class"/>$vm<method v="2"><option name="Make" enabled="true"/></method></configuration></component>""")
         }
         return target
