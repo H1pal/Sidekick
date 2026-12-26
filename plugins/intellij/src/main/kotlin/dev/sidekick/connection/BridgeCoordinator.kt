@@ -7,6 +7,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 interface CoordinatorPeer : AutoCloseable {
     suspend fun health(): BridgeHealth
@@ -157,25 +158,23 @@ class BridgeCoordinator(private val factory: CoordinatorPeerFactory,
     suspend fun step(): Boolean = stepMutex.withLock {
         val work = synchronized(lock) { next() } ?: return@withLock false
         supervisorScope {
-            val candidate = java.util.concurrent.atomic.AtomicReference<CoordinatorPeer?>()
-            var acceptedOpen = false
-            val call = async(start = CoroutineStart.LAZY) { perform(work) { candidate.set(it) } }
+            val candidate = AtomicReference<CoordinatorPeer?>()
+            val call = async(start = CoroutineStart.LAZY) { perform(work, candidate) }
             val valid = synchronized(lock) {
                 if (closed || generation != work.generation) false else { active = call; true }
             }
             if (!valid) { call.cancel(); return@supervisorScope }
             try {
                 val result = call.await()
-                var stale: CoordinatorPeer? = null
-                synchronized(lock) {
-                    if (closed || generation != work.generation) {
-                        if (work.kind == Kind.OPEN) stale = result as CoordinatorPeer
-                    } else {
-                        stale = commit(work, result)
-                        acceptedOpen = work.kind == Kind.OPEN
+                val discarded = synchronized(lock) {
+                    if (closed || generation != work.generation) null
+                    else {
+                        val previous = commit(work, result)
+                        if (work.kind == Kind.OPEN) candidate.set(null)
+                        previous
                     }
                 }
-                stale?.close()
+                discarded?.close()
             } catch (error: com.intellij.openapi.progress.ProcessCanceledException) { throw error }
             catch (error: CancellationException) {
                 currentCoroutineContext().ensureActive()
@@ -193,7 +192,7 @@ class BridgeCoordinator(private val factory: CoordinatorPeerFactory,
                 discard?.close()
             } finally {
                 synchronized(lock) { if (active === call) active = null }
-                if (work.kind == Kind.OPEN && !acceptedOpen) candidate.get()?.close()
+                candidate.getAndSet(null)?.close()
             }
         }
         true
@@ -234,11 +233,20 @@ class BridgeCoordinator(private val factory: CoordinatorPeerFactory,
         return null
     }
 
-    private suspend fun perform(work: Work, openedCallback: (CoordinatorPeer) -> Unit): Any? = when (work.kind) {
+    private suspend fun perform(work: Work, candidate: AtomicReference<CoordinatorPeer?>): Any? = when (work.kind) {
         Kind.OPEN -> {
             val opened = factory.open()
-            openedCallback(opened)
-            try { opened.health(); currentCoroutineContext().ensureActive(); opened } catch (error: Throwable) { opened.close(); throw error }
+            candidate.set(opened)
+            try {
+                currentCoroutineContext().ensureActive()
+                opened.health()
+                currentCoroutineContext().ensureActive()
+                opened
+            } catch (error: Throwable) {
+                // A canceled step may finish cleanup before the factory returns.
+                candidate.getAndSet(null)?.close()
+                throw error
+            }
         }
         Kind.REGISTER -> requireNotNull(work.peer).register(registration, work.key)
         Kind.HEARTBEAT -> requireNotNull(work.peer).heartbeat(requireNotNull(work.session))
