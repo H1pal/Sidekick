@@ -171,6 +171,27 @@ class BridgeCoordinatorTest {
         time.value=45000;assertEquals(ConnectionStatus.DISCONNECTED,c.status())
     }
 
+    @Test fun `capacity yields to an expired heartbeat and reconnecting until a session is healthy`() = runBlocking<Unit> {
+        val time = Time()
+        val peer = Peer()
+        val c = coordinator(peer, time)
+        c.setProject(project, "one", true)
+        connected(c)
+        repeat(201) { c.observe(observation()) }
+        assertFalse(c.step())
+
+        time.value = 44999
+        assertEquals(ConnectionStatus.CAPACITY, c.status())
+        time.value = 45000
+        assertEquals(ConnectionStatus.DISCONNECTED, c.status())
+        assertTrue(c.step())
+        assertEquals("heartbeat", peer.calls.last())
+        assertEquals(ConnectionStatus.CAPACITY, c.status())
+
+        c.credentialsChanged()
+        assertEquals(ConnectionStatus.CONNECTING, c.status())
+    }
+
     @Test fun `two hundred one active runs are preserved and capacity resumes after completion`() = runBlocking<Unit> {
         val peer=Peer();val c=coordinator(peer);c.setProject(project,"one",true);connected(c)
         val active=List(201){observation()};active.forEach(c::observe)
