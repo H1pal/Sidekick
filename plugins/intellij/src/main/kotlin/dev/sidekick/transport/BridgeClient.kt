@@ -79,16 +79,21 @@ class BridgeClient(
             .apply { idempotency?.let { header("Idempotency-Key", it) } }.build()
         val response = withTimeoutOrNull(requestTimeoutMillis) { await(request) }
             ?: throw BridgeClientException(BridgeFailure.TIMEOUT, RetryAction.TRANSIENT)
+        val status = response.statusCode()
+        val headers = response.headers()
+        val retryAfter = headers.firstValue("Retry-After").orElse(null)
         val text = try { BridgeJson.utf8(response.body()) }
-            catch (_: BridgeClientException) { throw BridgeRetry.invalidResponse(response.statusCode()) }
-        if (response.statusCode() == 204) {
-            if (response.statusCode() !in expected || response.body().isNotEmpty()) BridgeJson.fail()
+            catch (_: BridgeClientException) { throw BridgeRetry.invalidResponse(status, retryAfter) }
+        if (status == 204) {
+            if (status !in expected || response.body().isNotEmpty()) BridgeJson.fail()
             return text
         }
-        val contentTypes = response.headers().allValues("Content-Type")
-        if (text.isNotEmpty() && (contentTypes.size != 1 || !jsonContentType(contentTypes.single()))) throw BridgeRetry.invalidResponse(response.statusCode())
-        if (response.statusCode() !in expected) {
-            throw BridgeRetry.error(response.statusCode(), text, response.headers().firstValue("Retry-After").orElse(null))
+        val contentTypes = headers.allValues("Content-Type")
+        if (text.isNotEmpty() && (contentTypes.size != 1 || !jsonContentType(contentTypes.single()))) {
+            throw BridgeRetry.invalidResponse(status, retryAfter)
+        }
+        if (status !in expected) {
+            throw BridgeRetry.error(status, text, retryAfter)
         }
         return text
     }

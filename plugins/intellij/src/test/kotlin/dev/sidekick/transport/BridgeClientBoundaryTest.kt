@@ -154,6 +154,36 @@ class BridgeClientBoundaryTest {
         }
     }
 
+    @Test fun `invalid rate limit responses preserve valid retry after over TCP`() = runBlocking<Unit> {
+        val malformed = "{secret-invalid-json".toByteArray()
+        val cases = listOf(
+            Triple("application/json", malformed, "7"),
+            Triple("application/json", byteArrayOf(0xc3.toByte(), 0x28), "7"),
+            Triple("text/plain", """{"error":{"code":"RATE_LIMITED"}}""".toByteArray(), "7"),
+            Triple("application/json", malformed, null),
+            Triple("application/json", malformed, "-1")
+        )
+        for ((type, body, retryAfter) in cases) {
+            val retryHeader = retryAfter?.let { "Retry-After: $it\r\n" }.orEmpty()
+            FakeBridge { socket ->
+                socket.getOutputStream().apply {
+                    write(("HTTP/1.1 429 Test\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\n" +
+                        "Connection: close\r\n${retryHeader}\r\n").toByteArray())
+                    write(body)
+                    flush()
+                }
+            }.use { server ->
+                client(server, this).use { client ->
+                    val error = expectFailure { client.health() }
+                    assertEquals(BridgeFailure.INVALID_RESPONSE, error.code)
+                    assertEquals(RetryAction.RATE_LIMITED, error.retry)
+                    assertEquals(429, error.httpStatus)
+                    assertEquals(if (retryAfter == "7") 7L else null, error.retryAfterSeconds)
+                }
+            }
+        }
+    }
+
     @Test fun `caller cancellation closes its actual TCP exchange and remains cancellation`() = runBlocking<Unit> {
         val started = CompletableFuture<Unit>()
         val peerClosed = CompletableFuture<Boolean>()
