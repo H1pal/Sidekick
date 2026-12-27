@@ -30,8 +30,12 @@ class ProjectIdentity : PersistentStateComponent<ProjectIdentity.IdentityState> 
     private var identity = IdentityState()
     override fun getState() = identity
     override fun loadState(state: IdentityState) { identity = state }
-    fun id(): UUID = runCatching { UUID.fromString(identity.id) }.getOrElse {
-        UUID.randomUUID().also { identity.id = it.toString() }
+    @Synchronized
+    fun id(): UUID {
+        val stored = identity.id
+        val parsed = runCatching { UUID.fromString(stored) }.getOrNull()
+        if (parsed != null && parsed.toString().equals(stored, ignoreCase = true)) return parsed
+        return UUID.randomUUID().also { identity.id = it.toString() }
     }
 }
 
