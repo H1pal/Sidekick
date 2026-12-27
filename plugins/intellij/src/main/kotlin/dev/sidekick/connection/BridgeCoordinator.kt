@@ -148,9 +148,12 @@ class BridgeCoordinator(private val factory: CoordinatorPeerFactory,
     }
 
     fun status(): ConnectionStatus = synchronized(lock) {
-        if (capacityPaused && !stopped) ConnectionStatus.CAPACITY
-        else if (connectionStatus == ConnectionStatus.CONNECTED && now() - heartbeatAck >= 45000)
-            ConnectionStatus.DISCONNECTED else connectionStatus
+        when {
+            stopped || session == null -> connectionStatus
+            now() - heartbeatAck >= 45000 -> ConnectionStatus.DISCONNECTED
+            capacityPaused -> ConnectionStatus.CAPACITY
+            else -> connectionStatus
+        }
     }
 
     /** One serialized RPC; exposed separately so monotonic scheduling can be tested without sleeping. */
