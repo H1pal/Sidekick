@@ -197,6 +197,37 @@ class RunWireBoundaryTest {
         assertSnapshotSchema(missingFinish.toString())
     }
 
+    @Test fun `snapshot project and run names preserve canonically equivalent scalar spellings independently`() {
+        val precomposed = "\u00e9".repeat(60)
+        val decomposed = "e\u0301".repeat(60)
+        val original = snapshotWithRun().apply {
+            getAsJsonArray("projects")[0].asJsonObject.addProperty("display_name", precomposed)
+            getAsJsonArray("runs")[0].asJsonObject.addProperty("display_name", precomposed)
+        }
+        val baseline = RunWireCodec.decodeSnapshot(original.toString())
+        val baselineJson = RunWireCodec.encode(baseline)
+        assertEquals(precomposed, baseline.projects.first().displayName)
+        assertEquals(precomposed, baseline.runs.single().displayName)
+        assertEquals(baseline, RunWireCodec.decodeSnapshot(baselineJson))
+
+        val changedProject = baseline.projects.first().copy(displayName = decomposed)
+        val changedRun = baseline.runs.single().copy(displayName = decomposed)
+        val variants = listOf(
+            "projects" to baseline.copy(projects = listOf(changedProject) + baseline.projects.drop(1)),
+            "runs" to baseline.copy(runs = listOf(changedRun))
+        )
+        for ((field, expected) in variants) {
+            val changed = original.deepCopy().apply {
+                getAsJsonArray(field)[0].asJsonObject.addProperty("display_name", decomposed)
+            }
+            val decoded = RunWireCodec.decodeSnapshot(changed.toString())
+            val encoded = RunWireCodec.encode(decoded)
+            assertEquals(field, expected, decoded)
+            assertNotEquals(field, baselineJson, encoded)
+            assertEquals(field, expected, RunWireCodec.decodeSnapshot(encoded))
+        }
+    }
+
     @Test fun `snapshot limits and distinct identities are enforced`() {
         val root = snapshotWithRun()
         val duplicateProject = root.deepCopy().apply { getAsJsonArray("projects").add(getAsJsonArray("projects")[0].deepCopy()) }
