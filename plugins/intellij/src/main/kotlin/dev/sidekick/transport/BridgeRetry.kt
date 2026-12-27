@@ -11,8 +11,8 @@ internal object BridgeRetry {
         else -> RetryAction.STOP
     }
 
-    fun invalidResponse(status: Int): BridgeClientException = BridgeClientException(
-        BridgeFailure.INVALID_RESPONSE, action(status), status
+    fun invalidResponse(status: Int, retryAfter: String?): BridgeClientException = BridgeClientException(
+        BridgeFailure.INVALID_RESPONSE, action(status), status, retryAfterSeconds(status, retryAfter)
     )
 
     fun error(status: Int, body: String, retryAfter: String?): BridgeClientException {
@@ -23,9 +23,11 @@ internal object BridgeRetry {
                 if (!error.isJsonObject) BridgeJson.fail()
                 BridgeJson.text(BridgeJson.required(error.asJsonObject, "code"))
             }
-        } catch (_: BridgeClientException) { return invalidResponse(status) }
+        } catch (_: BridgeClientException) { return invalidResponse(status, retryAfter) }
         val failure = if (status == 409 && serverCode == "PROTOCOL_MISMATCH") BridgeFailure.PROTOCOL_MISMATCH else BridgeFailure.HTTP_ERROR
-        val seconds = retryAfter?.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } }?.toLongOrNull()
-        return BridgeClientException(failure, action(status, serverCode), status, seconds.takeIf { status == 429 })
+        return BridgeClientException(failure, action(status, serverCode), status, retryAfterSeconds(status, retryAfter))
     }
+
+    private fun retryAfterSeconds(status: Int, header: String?): Long? =
+        header?.takeIf { status == 429 && it.isNotEmpty() && it.all { c -> c in '0'..'9' } }?.toLongOrNull()
 }
