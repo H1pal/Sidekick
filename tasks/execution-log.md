@@ -384,3 +384,29 @@ worktree snapshot은 11개이며 dirty source는 #27 7개·#29 21개다. `backup
 W1의 검사·CI·기존 코드 병합·오늘 Astra 리뷰는 개별 완료로 표시하고 정식 승인 게이트는 미완료로 둔다. actual Zero·#37 전체·#27 실제 시나리오/동시 실행/정확 탭·#29 포커스/전체 검사·CHECK-M0/M1·물리 장비/최소 OS·최종 자산·성능/2시간 사용·정식 서명/공증·실제 배포는 남아 있다. 주 1개 핵심 작업·첫 마감 2026-11-20 금요일 23:59 KST·조건부 출시 일정은 유지한다. Q-02/03/04는 기존 답변 대기이며 Notion은 오늘 재조회·외부 쓰기 없이 올바른 SideKick 연결 후 동기화 대기다.
 
 문서 검증: 허용된 5개 파일만 변경했으며 로컬 Markdown 링크 48개 누락 0, `git diff --check` 통과, 기존 실행 기록 prefix의 길이·SHA·byte 동일 보존과 W1/#27/#37 미완료 표시를 확인했다. 원격 링크 재접속·제품 검사·GUI 실행은 이 문서 검증에 포함하지 않는다. 커밋·PR 처리는 Git 담당에게 인계한다.
+
+## 2026-12-07 / #27 실행 식별 harness와 실제 journey 검증
+
+시점은 **2026-12-07 09:35 KST (00:35 UTC)**다. 이번 주 결과는 지연된 #27이며 재목표는 **2026-12-11 금요일 23:59 KST**다. 원래 11월 27일과 재목표 12월 4일은 미달이다. 역사적 표·수용 기준을 보존하고 #29·W4 수동 검증과 후속 일정은 미완료·재계획 대상으로 둔다. 이전 루트 #45의 문서 PR #46은 12월 4일 CLOSED·미병합이며 재사용하지 않았다. 이 기록은 #27 체크아웃의 기존 **66,079-byte·SHA256 `1e603c162fb569141f2bead8c4a1dea642c153bc15faf19ad6d4197be383e9f5`** prefix 뒤에 추가한다.
+
+### 구현·기존 소스 보존
+
+현재 active 부모 chat 메타데이터의 `gpt-6.1-sol`·high·Sidekick cwd를 확인했으므로 과거 모델 미확인 fallback과 구분한다. GPT-6.1 Sol dev_worker가 구현을 맡았다. Git 담당은 기존 dirty 7개를 공식 SDK 컴파일 후 `7020ad7`로 checkpoint하고 develop `77721c4`를 일반 merge한 `de5f16c`에서 소유권을 인계했다. 이전 7개 source SHA가 merge 후 모두 보존됐고 다른 #29 dirty 21개·루트 #45 문서는 건드리지 않았다. 새 수정 범위는 테스트 전용 `IdeRemotes.kt`·`JUnitJourneyIntegrationTest.kt`·`OwnedSample.kt`·`EarlyExitAgent.java.txt`·`build.gradle.kts`와 CI 컴파일 한 줄이며 production 종료 판정은 바꾸지 않았다.
+
+실행 후 environment ID·fresh handler·descriptor/root ID·현재 membership과 project/session/run 소유권을 함께 검증하고 Driver 서버 객체 동일성 검사도 추가했다. Pass/Fail positive exact는 다음 실행 전에 수행하며 closed는 실제 제거·stale key 거절, reused는 실제 content 재사용·옛 key 거절과 새 대상의 nonnull 선택 보존을 검사한다. 테스트 전용 agent의 exit 17 프로세스 오류, 정상 IDE 종료/오류 전파, `-Psidekick.integration.root` override도 추가했다. 기본 root는 기존 `build/integration-owned`이며 재현 명령·전용 임시 폴더 준비는 [실행 가이드](../docs/verification/idea-junit.md)를 따른다.
+
+### 실제 실행과 자동 검사: 부분 통과·전체 실패 구분
+
+문서 담당은 루트 `build/proofs/weekly-20261207/final-normal/`의 `journey.tsv`·`summary.json`·`source-sha.json`, `final-unit-counts.json`, `final-plugin-check.log`, `owned-temp-manifest.json`을 직접 읽었다. 공식 **IU-262.10315.125/full Java 25.0.2**의 `/private/tmp` 전용 소유 사본 journey `f6f85f20`은 **1 test/1 failure/0 error/0 skip**다. 15개 launch identity·12개 exact·두 프로젝트 각 3개/서로 다른 session/혼합 0건·실제 closed/reused·정상 종료/IDE 오류 없음 검사에는 모두 도달해 통과했다. Pass/Fail/Cancel·Ignored·Missing·EarlyProtocolExit·실제 exit 17의 `FAILED/PROCESS_ERROR`를 관측했고, 유일한 최종 semantic assertion 불일치는 **actual Zero 기대 `NO_TESTS` 대비 관측 `UNKNOWN/INCOMPLETE_RESULTS`**다. final assertAll에 도달했더라도 전체 E2E 통과나 #27 완료가 아니다.
+
+같은 대조 실행에서 SDK misconfigured 0·Desktop EPERM 0을 확인했다. 이전 Desktop 경로의 실행 실패와 VFS home null 전이는 `final-sdk-failure/`·`sdk-diagnostic-reproduction/`에 보존하며 제품 결함이나 OS 권한 변경의 근거로 쓰지 않는다. 기존 검증된 소유 IDE/JDK만 새 `/private/tmp/.../build/integration-owned`로 복제했고 사용자 daily IDE·프로젝트·TCC 설정은 변경하지 않았다. 별도 단위 XML은 16개 파일 합계 **131 tests/0 failures/0 errors/0 skips**이며 `:test`가 실제 실행됐다. integration harness 컴파일·plugin 구조 검증 통과, 패키지 build task는 `UP-TO-DATE`, 공식 262 Plugin Verifier는 **Compatible**이다. 단위/Verifier는 root override 한 줄 추가 전 결과이며 production/unit과 나머지 harness/CI source는 동일했다. 최종 override는 실제 journey와 복원 후 컴파일로 검증했다. 이 자동 검사 결과를 실패한 실제 journey나 Swift/앱 검증으로 바꾸어 쓰지 않는다. 새 PR/CI는 이 게시 전 snapshot에서 대기다. Astra 코드 리뷰 후속 결과는 아래에 별도로 기록한다.
+
+별도 실제 mutation journey `776f8124`는 `staleKeepsSelection`에 stale key 대신 survivor key를 전달해 **기대 false/실제 true**로 해당 거절 assertion에서 실패했고 Zero semantic assertion에는 도달하지 않았다. `stale-mutation-result.json`에서 검출 위치와 원본 6개 source SHA의 정확한 복원을 확인했으며 복원 후 harness 컴파일도 7초 PASS다. 최종 정상 실행은 `final-normal/xml/`의 보존 사본으로 판정한다. 현재 Gradle integration XML은 mutation 실행으로 덮어써졌으므로 정상 Zero 실패 근거와 혼동하지 않는다. 정상 IDE는 `expectedKill=false`로 스스로 exit 0·IDEStartResult exit 0을 남겼으며 mutation의 의도한 RED는 별도 검출 근거다.
+
+### Zero 의존성과 다음 행동
+
+`zero-dependency/native-loader-results.json`·`proposal.md`의 별도 공식 JUnitStarter `@@listeners-file` child 실험은 Zero exit 0의 START+FINISH와 Missing halt(0)의 START만을 구분했고 각 callback PID가 해당 child와 일치했다. 두 native SM 출력에는 `testingFinished`가 없었다. standalone callback 구분은 실제 sandbox 완료 신호·ProcessHandler binding·인증 증거가 아니다. 안전한 IDE 발급 per-launch capability 전달/handler 결합은 미설계·미검증이며 새 transport/auth 아키텍처를 채택하거나 제품 코드를 수정하지 않았다. PID·start instant·child nonce만으로 sender를 인증하거나 빈 tree·exit 0을 `NO_TESTS`로 승격하지 않는다.
+
+다음 작업은 #37에서 실행별 정상 완료 증거의 안전한 binding과 회귀·실제 sandbox 검증을 설계/구현한 뒤 동일 #27 journey를 다시 실행하는 것이다. 새 Draft PR·CI는 게시 전 snapshot에서 다음 인계를 기다린다. 현재 collaborator H1pal뿐이며 정식 독립 `Approve` 근거는 없어 병합하지 않는다. W1 승인·#27/#37 전체·M0/MVP·#29·수동 장비/VoiceOver·최소 OS·성능·Swift 앱·서명/공증·배포는 미완료다. Notion 재조회·외부 쓰기는 없고 올바른 SideKick 연결 후 동기화 대기를 유지한다. 문서 검증은 5개 허용 파일의 링크·셸 구문·diff와 과거 본문/prefix 보존으로 한정한다.
+
+후속 **GPT-6 Astra 독립 코드 리뷰**는 전체 8개 코드/설정 파일의 develop `77721c4` 대비 diff를 읽고 새 Critical/Required **0건**으로 판정했다. `astra-code-review.md`의 기록대로 최종 6개 source SHA가 `final-normal/source-sha.json`과 일치하고 나머지 `OwnedStarter.kt`·`OwnedIdeSmokeIntegrationTest.kt` 두 파일은 HEAD와 일치한다. 단위 131/0/0/0, 정상 journey 1 test/1 failure(Zero만)·15 identity/12 exact·동시 실행/closed/reused, IDE exit 0·expectedKill=false·failureError=null, mutation 검출/정확 복원을 독립 확인했다. 이것은 해당 source bytes의 읽기 전용 코드 리뷰이며 미래 커밋 승인·정식 GitHub `Approve`·전체 E2E 통과가 아니다. Draft 게시를 허용하는 근거이며 정식 승인 전 병합하지 않는다. 문서 독립 리뷰·새 PR/CI는 이 게시 전 snapshot에서 대기다.

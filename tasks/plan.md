@@ -1,5 +1,15 @@
 # Sidekick 개발 재개 주간 계획
 
+## 2026-12-07 / 지연 #27의 실제 실행 검증
+
+이번 주 핵심 결과는 #27이며 재목표 마감은 **2026-12-11 금요일 23:59 KST**다. 원래 11월 27일과 재목표 12월 4일은 미달로 기록한다. 아래 역사적 표를 일괄 순연하지 않으며 #29 저장/설정과 W4 수동 검증은 미완료·후속 재계획 대상으로 둔다. Zero 종료 근거 포함 6개 기대 상태·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 assertion PASS 기준은 그대로다.
+
+active 부모 `gpt-6.1-sol` 확인 후 Sol이 #27 테스트 전용 범위를 구현·실행했다. 이전 dirty 7개 checkpoint `7020ad7`·최신 develop `77721c4`의 일반 merge `de5f16c`를 보존하고 실행 후 ID+fresh handler+현재 descriptor/root ID·세션 소유권을 검증한다. 정확 탭 positive 검사를 다음 실행 전에 수행하고 실제 탭 제거/재사용과 stale key 거절·nonnull 선택 유지를 검사한다. exit 17 프로세스 오류 fixture, 정상 종료/IDE 오류 검사, 실행 root override와 CI의 integration harness 컴파일을 추가했다.
+
+공식 IU-262.10315.125/full Java 25의 실제 격리 journey는 15개 실행 식별·12개 exact·두 프로젝트 각 3개 혼합 0건·closed/reused·정상 종료/IDE 오류 없음 검사를 통과했지만 **단일 테스트는 actual Zero만 기대 `NO_TESTS` 대비 `UNKNOWN`으로 실패**했다(1 test/1 failure/0 error/0 skip). 전체 수용은 미완료다. 단위 131/0/0/0·공식 Verifier Compatible·컴파일/구조 검증을 이 실패와 분리한다. 재현 명령과 경로 격리는 [실행 가이드](../docs/verification/idea-junit.md), 근거는 [실행 기록](execution-log.md)을 따른다.
+
+다음은 #37의 안전한 실행별 정상 완료 신호 설계·실제 검증 후 Zero를 재검사하는 것이다. 새 transport/auth 설계는 채택·구현되지 않았다. GPT-6 Astra의 전체 8개 코드/설정 독립 리뷰는 새 Critical/Required 0건이다. 새 Draft PR·CI는 게시 전 snapshot에서 대기이며 정식 독립 `Approve` 없이는 병합하지 않는다. W1 승인·#27/#37 전체·CHECK-M0/MVP·정식 배포는 완료로 바꾸지 않는다.
+
 기준일: 2026-11-14 · 상태 확인: 2026-11-16 · 계획 이슈: [#40](https://github.com/H1pal/Sidekick/issues/40) · 사용자 선택: **주 1개 핵심 작업**
 
 매주 금요일 **23:59 KST**에 검증 가능한 결과 1개를 마감한다. 첫 주는 11월 14~20일이다. 아래 날짜는 작업 목표이며 출시일 확약이 아니다. 휴일 주간도 같은 기준으로 두되 주간 점검에서 조정한다. 현재 실행 순서는 이 절을 따르고, 기존 패널 계획 원문은 아래에 보존한다. 제품 범위와 출시 게이트는 [로드맵](../docs/roadmap.md), 전체 백로그는 [작업 목록](todo.md), 증거는 [실행 기록](execution-log.md)을 따른다.

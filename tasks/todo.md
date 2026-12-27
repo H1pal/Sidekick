@@ -1,5 +1,18 @@
 # Sidekick 작업 목록
 
+## 2026-12-07 / #27 실행 식별 검증과 남은 Zero
+
+- [x] active 부모 Sol 모델 확인, 기존 #27 소스 7개 checkpoint `7020ad7` 및 develop `77721c4` 일반 merge `de5f16c`
+- [x] Sol harness 구현·공식 262/full Java 25 실제 실행: 15개 launch identity·12개 exact·두 프로젝트 각 3개/서로 다른 세션/혼합 0건·실제 closed/reused·정상 종료/IDE 오류 없음 검사 통과
+- [x] ProcessError actual exit 17 → `FAILED/PROCESS_ERROR`, EarlyProtocolExit → `UNKNOWN`; 단위 131개 실패/오류/skip 0, 공식 262 Verifier Compatible
+- [ ] #37 actual Zero — 기대 `NO_TESTS`, 현재 `UNKNOWN/INCOMPLETE_RESULTS`; 안전한 실행별 종료 신호는 설계·구현·sandbox 검증 필요
+- [ ] W2/#27 전체 — 실제 journey 1 test/1 failure/0 error/0 skip(Zero만 불일치); 11월 27일·12월 4일 미달, 재목표 **2026-12-11 금요일 23:59 KST**, 기존 6개 상태·동시 실행·exact/closed/reused 수용 기준 유지
+- [x] GPT-6 Astra 전체 8개 코드/설정 독립 리뷰 — 새 Critical/Required 0건, source SHA·검사/실제 실패/복원 근거 재확인
+- [ ] 새 Draft PR·CI·정식 독립 `Approve` — 게시 전 snapshot 대기, W1 승인 게이트 미완료
+- [ ] #29 저장/설정·W4 수동 검증 및 후속 일정 재계획; M0/MVP·출시 게이트 미완료 유지
+
+[실행 가이드](../docs/verification/idea-junit.md)와 [12월 7일 실행 기록](execution-log.md)에 재현·부분 통과·실패를 구분한다. 아래 과거 기록은 보존한다.
+
 실제 구현·검증 증거가 있을 때만 완료 표시한다. 상세 범위와 의존성은 [로드맵](../docs/roadmap.md)을 따른다. 개발부터 실제 배포까지의 반복 순서는 [연속 실행 계획](continuous-plan.md), 근거와 질문 답변은 [실행 기록](execution-log.md)에 남긴다.
 
 ## 2026-11-14 재개: 현재 주간 작업

@@ -1,5 +1,13 @@
 # 개발 준비 점검
 
+## 2026-12-07 현재 확인 / #27 실제 실행 식별 검증
+
+지연된 #27을 이번 주 핵심 결과로 유지하며 재목표는 **2026-12-11 금요일 23:59 KST**다. 원래 11월 27일·재목표 12월 4일 마감은 미달이다. 수용 기준은 낮추지 않으며 #29·W4 수동 검증은 미완료로 두고 후속 일정을 재계획한다.
+
+이번에는 active 부모 모델 `gpt-6.1-sol`을 확인하고 Sol이 테스트 전용 harness를 구현했다. 기존 7개 파일을 `7020ad7`로 보존하고 develop `77721c4`를 일반 merge한 `de5f16c` 위에서 실행 후 ID·handler·descriptor·현재 membership을 검증하고 정확 탭 검사를 앞당겼다. 프로세스 오류 exit 17, 정상 종료·IDE 오류 전파 검사와 CI 컴파일 게이트도 추가했다. [실행 가이드](verification/idea-junit.md)의 공식 262/full Java 25 격리 실행에서 15개 실행 식별·12개 exact·두 프로젝트 각 3개(서로 다른 세션, 혼합 0건)·실제 closed/reused·정상 종료/IDE 오류 없음 검사는 통과했다.
+
+**실제 journey는 1개 테스트 중 1개 실패·error/skip 0**이며 유일한 최종 불일치는 actual Zero의 기대 `NO_TESTS`와 관측 `UNKNOWN`이다. 단위검사 131개 실패/오류/skip 0·공식 262 Verifier Compatible은 별도 근거다. Desktop 밖 전용 소유 폴더의 대조 실행에서는 SDK misconfigured·Desktop EPERM이 없었으며 앞선 실패도 보존했다. GPT-6 Astra가 전체 8개 코드/설정 diff를 독립 검토해 새 Critical/Required 0건을 확인했다. 정식 GitHub `Approve`와 구분하며 새 Draft PR·CI는 게시 전 snapshot에서 대기다. 정식 `Approve`·#27/#37 전체·M0/MVP는 미완료이며 상세 증거는 [실행 기록](../tasks/execution-log.md)의 12월 7일 절을 따른다. 아래는 과거 기록이다.
+
 ## 2026-11-16 현재 확인
 
 [PR #41](https://github.com/H1pal/Sidekick/pull/41)(head `9849450` → `4ad0ed4`)과 [PR #42](https://github.com/H1pal/Sidekick/pull/42)(head `f4eec3b` → `54c3cba`)는 11월 14일 이미 병합됐다. 최신 push·PR CI는 양쪽 모두 각 3개 SUCCESS다. 오늘 Astra의 병합 후 독립 코드 리뷰는 필수 수정 0건이며 동일 source SHA의 기존 focused 12개·전체 131개 XML을 재합산하고 공식 262 Verifier Compatible 근거를 재사용했다. 새 전체 검사·GUI 검사가 아니며, 조회한 두 PR의 `reviews=[]`만으로 과거 승인 부재를 단정하지 않는다. 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료이고, 오늘 리뷰는 소급 승인 근거가 아니다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 새 PR은 정식 승인 전 Draft·미병합을 유지한다.
