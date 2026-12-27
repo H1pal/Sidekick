@@ -94,7 +94,57 @@ class BridgeCoordinatorTest {
         val peer=Peer();val c=coordinator(peer);c.setProject(project,"one",true)
         val entered=CompletableDeferred<Unit>();peer.healthBlock={entered.complete(Unit);awaitCancellation()}
         val work=async { c.step() };entered.await();c.close();work.await()
-        assertTrue(isActive);assertTrue(peer.closed);assertFalse(c.step())
+        assertTrue(isActive);assertEquals(1, peer.closeCount);assertFalse(c.step())
+    }
+
+    @Test fun `failed health closes the unaccepted peer once`() = runBlocking<Unit> {
+        val peer = Peer()
+        val c = coordinator(peer)
+        c.setProject(project, "one", true)
+        peer.failure = BridgeClientException(BridgeFailure.IO_FAILURE, RetryAction.TRANSIENT)
+
+        assertTrue(c.step())
+        assertEquals(ConnectionStatus.DISCONNECTED, c.status())
+        assertFalse(c.step())
+        c.close()
+        assertEquals(1, peer.closeCount)
+    }
+
+    @Test fun `obsolete successful open closes the unaccepted peer once`() = runBlocking<Unit> {
+        val peer = Peer()
+        val c = coordinator(peer)
+        c.setProject(project, "one", true)
+        // Queue the opt-out ahead of the step's continuation after a successful health reply.
+        peer.healthBlock = { launch { c.setProject(project, "one", false) } }
+
+        assertTrue(c.step())
+        assertFalse(c.step())
+        c.close()
+        assertEquals(1, peer.closeCount)
+    }
+
+    @Test fun `parent cancellation closes a peer returned late by the factory`() = runBlocking<Unit> {
+        val peer = Peer()
+        val entered = CompletableDeferred<Unit>()
+        val finishOpen = CompletableDeferred<Unit>()
+        val c = BridgeCoordinator(CoordinatorPeerFactory {
+            withContext(NonCancellable) {
+                entered.complete(Unit)
+                finishOpen.await()
+            }
+            peer
+        }, BridgeRegistration(UUID.randomUUID(), "0.1", "262"))
+        c.setProject(project, "one", true)
+
+        val work = launch { c.step() }
+        entered.await()
+        work.cancel()
+        yield()
+        finishOpen.complete(Unit)
+        work.join()
+        c.close()
+        assertEquals(1, peer.closeCount)
+        assertTrue(peer.calls.isEmpty())
     }
 
     @Test fun `SDK process cancellation is never converted into a retry`() = runBlocking<Unit> {
@@ -183,7 +233,10 @@ class BridgeCoordinatorTest {
         val calls=mutableListOf<String>();val snapshots=mutableListOf<WireSnapshot>();val batches=mutableListOf<WireEventBatch>()
         val registrations=mutableListOf<Pair<BridgeRegistration,String>>()
         val server=UUID.randomUUID();val session=BridgeSession(UUID.randomUUID(),UUID.randomUUID(),server,15,45)
-        var failure:BridgeClientException?=null;var closed=false
+        var failure:BridgeClientException?=null
+        var closeCount = 0
+            private set
+        val closed get() = closeCount > 0
         var beforeSnapshot:(()->Unit)?=null;var beforeRegister:(()->Unit)?=null
         var healthBlock:(suspend ()->Unit)?=null
         private fun fail(){failure?.also{failure=null;throw it}}
@@ -192,6 +245,6 @@ class BridgeCoordinatorTest {
         override suspend fun heartbeat(sessionId:UUID){calls+="heartbeat";fail()}
         override suspend fun snapshot(sessionId:UUID,snapshot:WireSnapshot):WireSnapshotReceipt{calls+="snapshot";snapshots+=snapshot;val action=beforeSnapshot;beforeSnapshot=null;action?.invoke();fail();return WireSnapshotReceipt(snapshot.runs.map{it.runId},emptyList())}
         override suspend fun events(sessionId:UUID,batch:WireEventBatch):WireEventReceipt{calls+="events";batches+=batch;fail();return WireEventReceipt(batch.events.map{it.eventId},emptyList(),emptyList())}
-        override fun close(){closed=true}
+        override fun close(){closeCount++}
     }
 }
