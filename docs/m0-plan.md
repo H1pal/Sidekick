@@ -32,7 +32,7 @@ DEV-02의 여섯 시나리오는 기존 로드맵의 “6개 상태 시나리오
 
 ## 구조 제안
 
-`apps/macos`와 `scripts/check.sh`, `scripts/package-dev.sh`는 구현되어 있다. 플러그인·JUnit 재현 프로젝트와 계약·상태 기반은 PR #7/#5, 인증된 브리지 첫 단위는 PR #11로 develop에 병합됐다. 후속 PR #21은 등록·heartbeat·snapshot·events를, PR #23은 PasswordSafe·HTTP 클라이언트를 제공한다. 이후 #18/PR #26·#28/PR #30·#22/PR #31을 병합했고 갱신 snapshot의 루트는 develop `683a79f` clean이며 이 HEAD에서 새 제품 검사를 실행한 것은 아니다. #28의 루트 96/96과 #22의 원격 Swift 6.1.2 106/106 완료 근거는 [실행 기록](../tasks/execution-log.md)을 따른다. #19/PR #33은 공식 IU-262에서 120/0/0/0·Verifier Compatible 후 CI 통과 후 develop `683a79f`로 병합됐다. 이슈 #19는 실제 E2E 기준이 남아 OPEN이다. #27은 Pass 뒤 SDK/VirtualFile 오류로 중단됐고 Zero RED가 남아 있다. 후속 VFS refresh 보완 compile GREEN은 실제 실행 재검증과 구분한다. #29는 저장/TCP 15개+Core 2개 GREEN이며 선택 복원 수정 뒤 preference 5개·신규 panel 2개도 통과했다. 같은 14개 filter의 기존 focus assertion 두 개는 실패했고, 옛 base에 #28 async host가 없어 최신 develop 일반 merge 후 전체 재검증 전이다. 실제 JUnit GUI·정확한 결과 복귀·결과 명령·SQLite 저장은 남아 있다. `scripts/release/`는 후속 계획 경로다.
+현재 제품 범위와 단계별 게이트는 [개발 로드맵](roadmap.md), PR·commit·검증 snapshot의 날짜별 근거는 [실행 기록](../tasks/execution-log.md)을 따른다. M0 요구와 남은 완료 조건은 위 검증 표와 아래 통과 기준에 정리한다.
 
 ```text
 apps/macos/             macOS 앱
