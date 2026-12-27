@@ -8,6 +8,16 @@ import java.util.UUID
 class ObservedRunHistoryTest {
     private fun key() = RunKey(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID())
 
+    @Test fun `chooser labels name and distinguish repeated runs`() {
+        val first = ObservedRun(key(), RunState.PASSED, TestSummary(1, 1, 0, 0, true), displayName = "ExampleSuite")
+        val second = first.copy(key = first.key.copy(runId = UUID.randomUUID()))
+
+        assertEquals("passed · ExampleSuite · ${first.key.runId} · tests=1", first.toString())
+        assertEquals("passed · ExampleSuite · ${second.key.runId} · tests=1", second.toString())
+        assertEquals("running · JUnit · ${first.key.runId} · tests=?",
+            ObservedRun(first.key, RunState.RUNNING, null).toString())
+    }
+
     @Test fun `snapshot retains active run while fifty one others complete`() {
         val history = ObservedRunHistory()
         val active = ObservedRun(key(), RunState.RUNNING, null)

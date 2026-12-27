@@ -40,7 +40,7 @@ data class ObservedRun(val key: RunKey, val state: RunState, val summary: TestSu
     fun metadata(): RunObservation? = startedAt?.let {
         RunObservation(key, displayName, it, finishedAt, state, summary, reason)
     }
-    override fun toString(): String = "${state.name.lowercase()} · ${key.runId} · tests=${summary?.started ?: "?"}"
+    override fun toString(): String = "${state.name.lowercase()} · $displayName · ${key.runId} · tests=${summary?.started ?: "?"}"
 }
 
 /** Owns only metadata and exact in-memory result handles. No network or console capture. */
