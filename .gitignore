@@ -16,3 +16,8 @@ dist/
 .kotlin/
 .idea/
 samples/junit/target/
+
+# Local worktrees, backups, and generated planning output
+/.worktrees/
+/.sidekick-backups/
+/_bmad-output/

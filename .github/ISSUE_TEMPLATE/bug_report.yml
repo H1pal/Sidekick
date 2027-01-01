@@ -1,0 +1,67 @@
+name: 버그 리포트
+description: Sidekick에서 발견한 문제를 알려 주세요.
+title: "[Bug] "
+labels: ["bug"]
+
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 발생 영역
+      options:
+        - macOS 앱
+        - IntelliJ IDEA 플러그인
+        - 로컬 브리지/API
+        - 빌드/배포
+        - 문서/개발 도구
+        - 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 버그 설명
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 예상 동작
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 발생 환경
+      placeholder: "예: macOS 버전, 앱/IDEA/플러그인 버전"
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 수정 수용 기준과 검증 방법
+      description: 수정 확인에 필요한 시나리오를 적어 주세요. 재현 절차로 확인할 수 있다면 그 절차를 참조해도 됩니다.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 로그 및 참고 자료
+      description: 로그·스크린샷에서 토큰, 사용자 코드, 전체 경로와 다른 민감 정보를 제거해 주세요.

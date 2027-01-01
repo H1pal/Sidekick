@@ -69,7 +69,7 @@ IDEA coordinator [#19 / PR #33](https://github.com/H1pal/Sidekick/pull/33)은 he
 - [M0 기술 검증 계획](docs/m0-plan.md) · [구현 계획](tasks/plan.md) · [작업 목록](tasks/todo.md)
 - [연속 실행 계획](tasks/continuous-plan.md) · [실행 기록·질문](tasks/execution-log.md) · [과거 내보내기 기준](docs/reference/baseline.md)
 - [첫 패널 검증 결과와 수동 체크리스트](docs/verification/m0-panel.md)
-- [하위 에이전트 구성](docs/subagents.md) · [공통 운영 지침](AGENTS.md)
+- [개발 에이전트 지침](AGENTS.md) · [Issue·PR·병합 및 배포 절차](docs/git-workflow.md)
 
 ## 로컬 실행
 

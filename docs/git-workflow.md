@@ -1,48 +1,43 @@
 # Git 작업 규칙
 
-기준일: 2026-10-21 · 상태 갱신: 2026-10-22 · 적용 대상: H1pal/Sidekick · 사용자 지정 규칙
+적용 저장소: `H1pal/Sidekick`. `develop`은 통합(staging), `main`은 제품 배포(production) 기준 브랜치다. 브랜치 형식과 PR 대상은 [CI](../.github/workflows/ci.yml)에서 검증하고, 이슈 연결·본문·수용 기준은 PR 리뷰에서 확인한다.
 
-## 브랜치와 이슈
+## 이슈, 브랜치, 커밋
 
-`main`은 production, `develop`은 staging이다. 두 브랜치 외에는 실제 이슈와 1:1로 연결한다. 이슈를 먼저 확인하고 다음 형식으로 브랜치를 만든다.
+- 원격을 변경하기 전에 `gh auth status`와 `gh api user --jq .login`으로 인증을 확인한다. `H1pal` 계정과 대상 저장소가 확인되지 않으면 원격 작업을 보류한다.
+- 이슈와 기존 PR을 먼저 검색한다. 해당 이슈가 없으면 [기능 제안](../.github/ISSUE_TEMPLATE/feature_request.yml), [버그 리포트](../.github/ISSUE_TEMPLATE/bug_report.yml), [개선 제안](../.github/ISSUE_TEMPLATE/enhancement.yml) 중 하나로 등록한다. 제목 접두사·필수 항목은 유지하고, 본문에 수용 기준과 확인 방법을 남긴다. CLI/API에서 폼을 자동 적용하지 못하면 같은 필드와 제목 접두사를 직접 채운다.
+- 작업 브랜치는 실제 이슈에 1:1로 연결한다. 릴리스 브랜치에는 번호를 넣지 않고 릴리스 이슈와 PR 본문에 버전 및 브랜치를 연결한다. 아래 숫자는 형식 예시다.
 
-| 종류 | 이름과 대상 |
-| --- | --- |
-| feature / fix / refactor | `prefix/#실제이슈번호-영문소문자-kebab` → `develop` PR |
-| hotfix | 같은 이름 형식, `main`과 `develop` 모두 PR 가능 |
-| release | `release/v2.0.0`과 같은 semver 형식 → `main` PR. 이름의 이슈 번호 예외지만 실제 release 이슈와 1:1 문서 매핑 필수 |
-
-작업 브랜치의 검증 형식은 `^(feature|fix|refactor|hotfix)/#[1-9][0-9]*-[a-z0-9]+(-[a-z0-9]+)*$`다. `#`는 필수이며 한국어·대문자·공백·period는 허용하지 않는다. `release/vMAJOR.MINOR.PATCH`의 점은 예외다. 브랜치 이름은 셸에서 항상 인용한다. 예: `git switch -c 'feature/#1-m0-panel-bootstrap'`.
-
-| 실제 이슈 | 대응할 브랜치 | 현재 상태 |
+| 종류 | 브랜치 예시 | PR 대상 |
 | --- | --- | --- |
-| [#1 M0 패널·초기 구성](https://github.com/H1pal/Sidekick/issues/1) | `feature/#1-m0-panel-bootstrap` | [PR #4](https://github.com/H1pal/Sidekick/pull/4) → develop 병합, `4716c16` |
-| [#2 IDEA JUnit 결과 복귀](https://github.com/H1pal/Sidekick/issues/2) | `feature/#2-idea-junit-result-navigation` | [PR #7](https://github.com/H1pal/Sidekick/pull/7) → develop 병합, `78d97de`; 실제 GUI 검증 대기 |
-| [#3 브리지 실행 계약·상태](https://github.com/H1pal/Sidekick/issues/3) | `feature/#3-bridge-run-contract-state` | [PR #5](https://github.com/H1pal/Sidekick/pull/5) → develop 병합, `70b9901` |
-| [#6 인증된 loopback 브리지](https://github.com/H1pal/Sidekick/issues/6) | `feature/#6-authenticated-loopback-bridge` | `.worktrees/bridge`, 미게시 소스 복구 중 |
-| [#8 플러그인 wire 계약](https://github.com/H1pal/Sidekick/issues/8) | `feature/#8-plugin-wire-contract` | `.worktrees/plugin-contract`, base `78d97de`에서 소비자 계약 작업 재개 |
-| [#9 실행·협업 문서 동기화](https://github.com/H1pal/Sidekick/issues/9) | `feature/#9-workflow-docs-sync` | `.worktrees/docs`, PR #10 리뷰 수정·영구 보존 검증 |
+| 기능 | `feature/#123-result-navigation` | `develop` |
+| 수정 | `fix/#123-panel-position` | `develop` |
+| 리팩터링 | `refactor/#123-session-store` | `develop` |
+| 긴급 수정 | `hotfix/#123-launch-crash` | `main`에 반영하고 `develop`에도 별도 PR로 동기화 |
+| 릴리스 | `release/v1.2.3` | `main` |
 
-release 이슈는 해당 작업 착수 시 실제 번호를 확인해 여기에 매핑한다. 없는 번호를 추정해 쓰지 않는다.
+- 작업 브랜치는 `#` 뒤에 0으로 시작하지 않는 실제 이슈 번호, 하이픈, 영문 소문자·숫자의 kebab-case 설명을 넣는다. 한국어·공백·대문자·마침표는 허용하지 않는다. 릴리스는 `release/vMAJOR.MINOR.PATCH`만 사용한다. 셸에서 브랜치명은 인용한다.
+- 직접 작성하는 커밋 제목은 `<type>: 한국어 개조식`으로 50자 이내, 끝 마침표 없이 작성한다. 예: `feat: JUnit 결과 탭으로 돌아가기`, `docs: 배포 절차 정리`. 필요한 경우 본문도 한국어로 작성한다. 명령·코드 식별자·`type`·이슈 닫기 키워드처럼 고정된 토큰은 그대로 둔다.
 
-## 구현 인계와 병합
+## 구현에서 병합까지
 
-git_manager는 브랜치·이슈 범위를 정리해 기본 기능 구현을 dev_worker에게 인계하고, 구현 결과를 코드 리뷰·필요 수정·검증·PR·병합으로 연결한다. 직접 리뷰 수정은 부모의 명시 배정과 파일 소유권 인계 후 가능하며 관련 테스트를 실행한다. 같은 파일의 동시 쓰기는 금지한다.
+1. 최신 원격 기준과 이슈 수용 조건을 확인하고, 해당 브랜치에서 변경한다. 검토한 경로만 스테이징하고, `main`·`develop`에 직접 푸시하거나 기존 작업 이력을 강제로 덮어쓰지 않는다.
+2. 해당하는 로컬 검사와 수동 검증을 수행한다. [PR 템플릿](../.github/PULL_REQUEST_TEMPLATE.md)의 섹션을 유지하고 본문은 한국어로 작성한다. PR 제목도 한국어가 기본이며, squash 제목으로 쓰이면 커밋 규칙을 따른다. 미실행·해당 없음·실패는 각각 구분한다.
+3. `develop` 대상 PR의 이슈는 `Refs #번호`로 연결하고 병합 후 범위 충족을 확인한 뒤 닫는다. 다른 대상에서 `Resolves #번호`는 GitHub 기본 브랜치 대상이며 그 이슈를 모두 해결하는 경우에만 쓴다. 기본 브랜치가 아닌 대상은 `Refs #번호`를 사용한다. 일부만 반영되면 이슈를 열어 둔다.
+4. PR의 최신 head에서 `branch-policy`, `macos`, `plugin` 및 저장소가 요구하는 기타 검사 통과, 독립 리뷰, 필요한 GitHub 승인과 리뷰 대응을 확인한다. 같은 head에 대해 병합을 요청한다. 보호 규칙이 조건을 강제하고 저장소가 허용할 때만 자동 병합을 사용하며 관리자 우회나 자기 승인은 하지 않는다.
+5. GitHub에서 PR의 `MERGED`, 병합 시각과 병합 SHA를 확인한 뒤에만 기능 작업을 완료로 표시한다. PR 개설이나 CI 통과는 완료가 아니다. CI·리뷰·권한·충돌 때문에 병합이 불가능하면 사유와 재개 조건을 기록하고, 다른 독립 작업은 계속할 수 있다.
 
-각 PR은 이슈·변경 범위·검사 결과·미검증 항목을 설명한다. CI 통과와 독립 코드 리뷰 증거를 확보하고 필요한 수정을 검증한 뒤 대상 브랜치로 병합한다. feature/fix/refactor는 develop, release는 main을 따른다. hotfix는 두 대상에 필요한 PR을 만들고 결과를 기록한다. main은 [출시 게이트](roadmap.md)를 유지하며 미검증 개발 상태를 production 출시 완료로 표시하지 않는다.
+## 병합에서 실제 배포까지
 
-이번 사용자 지시는 통상적인 이슈·브랜치·push·PR·리뷰·필요 수정·병합 수행을 승인한다. 배정된 범위에서 같은 승인을 다시 요청하지 않는다. 원격의 PRIVATE 설정과 기존 MIT `LICENSE`를 보존한다. 보호 설정 변경은 아직 배정되지 않았다.
+기능마다 별도 제품 버전을 공개하지는 않는다. 병합한 기능을 다음 릴리스 이슈에 연결하고, 릴리스 추적을 끝내기 전에는 배포까지 완료했다고 표시하지 않는다.
 
-## 현재 통합 배정안
+1. **릴리스 준비:** [로드맵의 출시 기준](roadmap.md#출시-완료-기준)을 확인하고, 릴리스 이슈에 범위·버전·후보 커밋·승인된 게시 채널·롤백 대상을 기록한다. `release/v…`에서 `main`으로 PR을 열고 동일한 병합 절차를 적용한다. 위험이나 미검증 차단 조건이 있으면 릴리스 PR의 병합 또는 게시를 보류한다.
+2. **배포 후보:** 승인된 `main` 커밋과 버전 태그를 일치시킨다. 그 소스에서 macOS 앱과 플러그인을 빌드하고, macOS Developer ID 서명·Hardened Runtime·공증·staple·Gatekeeper 검증과 IntelliJ Plugin Verifier를 수행한다. 개발용 ad-hoc 패키지는 배포 후보로 쓰지 않는다. 릴리스 노트·지원표·설치/제거 안내·고지·체크섬을 함께 준비한다.
+3. **게시:** 파일럿·실제 설치/실행/연결/제거 및 롤백 검증과 게시 승인을 확인한다. 검증한 동일 산출물만 승인된 위치에 게시한다. 채널, 자격 증명, 운영 환경 승인 또는 필수 검사 결과가 없으면 게시하지 않는다. 저장소 공개 범위나 보호 설정을 임의로 바꾸지 않는다.
+4. **게시 확인:** 지정 채널에서 의도한 대상이 패키지를 실제로 다운로드할 수 있는지, 태그·버전·체크섬이 후보와 일치하는지, 설치 및 앱–IDE 연결이 정상인지 확인한다. 실제 게시 URL, 버전·커밋, CI와 검증 근거, 롤백 패키지를 릴리스 이슈 및 [실행 기록](../tasks/execution-log.md)에 남긴다. 이때만 배포 완료로 표시한다. 문제가 있으면 게시를 중단하고 승인된 롤백 절차를 따른다.
 
-2026-10-22 기준 #1/#3/#2의 PR #4/#5/#7은 develop에 병합됐고 최신 병합 commit은 `78d97de9ad72930fd310a573d6aa3bafb7264d93`다. 원격 main은 기존 LICENSE만 있는 production 기준을 유지하고 저장소는 PRIVATE다. #6은 별도 bridge worktree에서 구현 중이다. `/Users/gmlvkf282/Desktop/Sidekick` 원본은 origin 미설정·`codex/m0-panel`의 미커밋 snapshot으로 보존하고 아직 동기화하지 않았다. 문서 변경은 별도 실제 이슈·문서 PR로 통합한 뒤 보존 동기화할 예정이다. 각 체크아웃에 담당자가 쓰는 동안 checkout·stage·commit·merge를 하지 않는다. 상세 검증 범위는 [재개 기록](../tasks/execution-log.md)을 따른다.
+### 자동화 운영
 
-모든 Git 변경은 git_manager 한 명이 순차 수행한다. 기존 파일·미커밋 변경·커밋 이력을 보존하고 force push·이력 재작성은 금지한다. 전체 추가 대신 검토된 경로만 stage한다. 커밋 메시지는 `<type>: 한국어 개조식`, 50자 이내, 끝 마침표 없이 작성한다.
-
-## CI 검사
-
-[CI 설정](../.github/workflows/ci.yml)은 모든 브랜치 push와 PR에서 실행한다. Linux 작업은 작업 브랜치 이름과 PR 대상 조합을 검사한다. 실제 이슈 존재·1:1 연결과 release 이슈 매핑은 이슈·PR 리뷰에서 추가 확인한다. macOS 작업은 `scripts/check.sh`의 포맷·전체 테스트·앱 빌드 후 `scripts/package-dev.sh`의 개발용 패키지와 ad-hoc 서명을 검사한다. AppKit 테스트를 생략하거나 실패를 성공으로 바꾸지 않는다. GUI 환경이 없으면 해당 실패를 조사하고 병합을 보류한다. 실제 메뉴 클릭·드래그·전체 화면·모니터 제거·VoiceOver 수동 검증은 별도로 남는다.
-
-2026-10-21 [GitHub runner 목록](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)과 [macOS 15 arm64 이미지 명세](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md)를 확인해 `macos-15`와 명시적인 Xcode 16.4 경로를 선택했다. 이미지의 Xcode 16.4는 SwiftPM 도구 버전 6.0을 지원하는 도구 모음이다. [checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1)을 전체 SHA로 고정하고 자격 증명 저장을 끈다. workflow 권한은 `contents: read`다. CI 추가만으로 저장소 보호 설정이 생기지 않으며 보호 설정은 변경하지 않았다.
-
-2026-10-22 후속 재개에서 이전 `/private/tmp/sidekick-*` 폴더와 백업이 존재하지 않음을 확인했다. 현재 작업 트리는 프로젝트의 `.worktrees/`, 원본 보존본은 `.sidekick-backups/`에 두며 Git 로컬 제외 목록에 등록했다. 기존 임시 경로의 기록은 당시 이력이고 현재 파일 존재 증거가 아니다. [영구 복구 기록](../tasks/execution-log.md)을 따른다.
+- 에이전트는 승인된 범위에서 이슈 확인, 로컬 검사, PR 생성, CI 확인, 리뷰 반영, 병합 확인, 릴리스 추적을 이어서 수행한다. 실패는 원인을 해결한 뒤 검증을 반복하고, 외부 승인·수동 검증·권한이 필요한 지점에만 차단 사유와 재개 조건을 남긴다.
+- 반복 가능한 후보 빌드·검증·패키징·게시 후 확인은 릴리스 CI/CD에 연결한다. 게시 자동화는 승인된 태그·커밋과 보호된 배포 환경을 사용하고, 자격 증명은 비밀 저장소에서 주입한다. 재실행으로 같은 버전의 다른 산출물을 덮어쓰지 않는다.
+- 이 저장소의 기존 CI는 브랜치 정책과 빌드·검증을 수행한다. 서명·공증·게시 자동화가 없는 단계는 릴리스 준비 작업으로 추적하며, 지침이나 CI 통과만으로 배포가 실행된 것으로 간주하지 않는다.

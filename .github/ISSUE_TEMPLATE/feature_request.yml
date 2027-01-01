@@ -1,0 +1,48 @@
+name: 기능 제안
+description: Sidekick에 필요한 새 기능을 제안해 주세요.
+title: "[Feature] "
+labels: ["enhancement"]
+
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 대상 영역
+      options:
+        - macOS 앱
+        - IntelliJ IDEA 플러그인
+        - 로컬 브리지/API
+        - 빌드/배포
+        - 문서/개발 도구
+        - 기타
+      multiple: true
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 해결하고자 하는 문제
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 제안하는 기능과 범위
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 수용 기준과 검증 방법
+      description: 완료를 판단할 사용자 흐름과 자동/수동 검증 방법을 적어 주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 대안, 의존성 및 배포 영향
+      description: 호환성, 반영할 릴리스, 참고 자료를 적어 주세요.
