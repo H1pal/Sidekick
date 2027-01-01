@@ -43,6 +43,18 @@ class PilotTest(unittest.TestCase):
             with self.assertRaises(pilot.Blocked):
                 pilot.validate_ci(run, invalid, sha, 'refactor/#61-docs')
 
+    def test_latest_ci_never_falls_back_to_old_success(self):
+        loader.exec_module(pilot)
+        old = {'id': 101, 'run_number': 10, 'run_attempt': 1, 'conclusion': 'success'}
+        for conclusion in (None, 'failure', 'success'):
+            latest = {'id': 102, 'run_number': 11, 'run_attempt': 1, 'conclusion': conclusion}
+            self.assertEqual(pilot.latest_run([latest, old]), latest)
+            self.assertEqual(pilot.latest_run([old, latest]), latest)
+        with self.assertRaises(pilot.Blocked):
+            pilot.latest_run([old, dict(old, id=102)])
+        with self.assertRaises(pilot.Blocked):
+            pilot.latest_run([])
+
     def test_fixed_tree_diff_rejects_nonregular_files(self):
         loader.exec_module(pilot)
         old = {'docs/pilot.md': ('100644', 'blob', 'a' * 40)}
