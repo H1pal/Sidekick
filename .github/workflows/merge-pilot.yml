@@ -1,0 +1,41 @@
+name: Merge pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: 검증할 PR 번호
+        required: true
+        type: string
+      issue:
+        description: 연결된 이슈 번호
+        required: true
+        type: string
+      sha:
+        description: 검증할 PR head SHA 40자리
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  verify:
+    if: github.repository == 'H1pal/Sidekick' && github.ref == 'refs/heads/develop' && github.actor == 'H1pal' && github.triggering_actor == 'H1pal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify PR evidence without merging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          ISSUE_NUMBER: ${{ inputs.issue }}
+          PR_SHA: ${{ inputs.sha }}
+        run: python3 -B scripts/merge-pilot.py "$PR_NUMBER" "$ISSUE_NUMBER" "$PR_SHA"

@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Read-only GitHub evidence gate for the Sidekick documentation pilot."""
+import argparse
+import json
+import re
+import subprocess
+import sys
+
+REPO = 'H1pal/Sidekick'
+JOBS = {'branch-policy', 'macos', 'plugin'}
+REVIEW_APP = 347564
+WORKFLOW = 391719649
+BRANCH = r'(?:feature|fix|refactor)/#([1-9][0-9]*)-[a-z0-9]+(?:-[a-z0-9]+)*'
+SHA = r'[0-9a-f]{40}'
+
+
+class Blocked(Exception):
+    pass
+
+
+def require(condition, reason):
+    if not condition:
+        raise Blocked(reason)
+
+
+def validate(pr, files, sha, issue):
+    head, base = pr['head'], pr['base']
+    require(pr['state'] == 'open' and not pr['draft'] and pr['mergeable_state'] == 'clean',
+            'PR이 열려 있고 병합 가능한 상태여야 합니다.')
+    require(head['repo']['full_name'] == base['repo']['full_name'] == REPO and base['ref'] == 'develop',
+            '동일 저장소의 develop 대상 PR만 허용합니다.')
+    require(head['sha'] == sha and re.fullmatch(SHA, sha), '최신 PR SHA가 일치하지 않습니다.')
+    branch = re.fullmatch(BRANCH, head['ref'])
+    require(branch and int(branch[1]) == issue, '브랜치와 이슈 번호가 다릅니다.')
+    refs = re.findall(r'(?im)^\s*-?\s*Refs #([1-9][0-9]*)\s*$', pr.get('body') or '')
+    require(refs == [str(issue)], 'PR 본문에 작업 이슈 하나를 Refs로 연결해야 합니다.')
+    require(files and all(re.fullmatch(r'docs/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.md', f['filename'])
+                          and f['status'] in {'added', 'modified'} for f in files),
+            '파일럿은 docs/ 아래 Markdown 추가·수정만 허용합니다.')
+
+
+def validate_ci(run, jobs, sha, branch):
+    require(run['event'] == 'pull_request' and run['head_sha'] == sha
+            and run['head_branch'] == branch and run['head_repository']['full_name'] == REPO
+            and run['conclusion'] == 'success', '최신 PR CI 실행이 통과하지 않았습니다.')
+    require(len(jobs) == len(JOBS) and {job['name'] for job in jobs} == JOBS
+            and all(job['conclusion'] == 'success' for job in jobs), '필수 CI 작업이 모두 통과하지 않았습니다.')
+
+
+def validate_review(checks, comments, sha):
+    trusted = [check for check in checks if check['name'] == 'CodeRabbit' and check['app']['id'] == REVIEW_APP
+               and check['head_sha'] == sha]
+    require(len(trusted) == 1 and trusted[0]['conclusion'] == 'success', '최신 CodeRabbit 검사가 필요합니다.')
+    require(any(
+        c['user']['login'] == 'coderabbitai[bot]' and c['user']['type'] == 'Bot'
+        and review_covers(c['body'], sha)
+        and re.search(r'<!-- recent_review_status_start -->\s*'
+                      r'No actionable comments were generated in the recent review\.\s*'
+                      r'<!-- recent_review_status_end -->', c['body'])
+        for c in comments), '동일 커밋에 대한 수정 사항 없는 독립 리뷰 근거가 없습니다.')
+
+
+def review_covers(body, sha):
+    match = re.search(r'<!-- final_review_risk_coverage:(\{[^\n]+\}) -->', body)
+    if not match:
+        return False
+    try:
+        coverage = json.loads(match[1])
+    except json.JSONDecodeError:
+        return False
+    return coverage == {'sourceCommitId': sha, 'coveredCommitId': sha, 'kind': 'reviewed'}
+
+
+def read(endpoint, paginate=False):
+    args = ['gh', 'api', '--method', 'GET']
+    if paginate:
+        args += ['--paginate', '--slurp']
+    return json.loads(subprocess.check_output([*args, f'repos/{REPO}/{endpoint}'], text=True))
+
+
+def run_gate(number, issue, sha):
+    pr = read(f'pulls/{number}')
+    files = [f for page in read(f'pulls/{number}/files?per_page=100', True) for f in page]
+    require(len(files) == pr['changed_files'], '전체 변경 파일을 확인하지 못했습니다.')
+    validate(pr, files, sha, issue)
+    base_sha = pr['base']['sha']
+    require(re.fullmatch(SHA, base_sha), '기준 브랜치 SHA가 유효하지 않습니다.')
+    comparison = read(f'compare/{base_sha}...{sha}')
+    require(comparison['status'] == 'ahead' and comparison['merge_base_commit']['sha'] == base_sha,
+            '현재 develop을 포함한 PR head만 검증할 수 있습니다.')
+    linked_issue = read(f'issues/{issue}')
+    require(linked_issue['state'] == 'open' and 'pull_request' not in linked_issue, '열린 작업 이슈가 필요합니다.')
+    runs = read(f'actions/workflows/{WORKFLOW}/runs?event=pull_request&head_sha={sha}&per_page=100')['workflow_runs']
+    require(len(runs) == 1, '동일 SHA의 PR CI 실행을 하나로 특정할 수 없습니다.')
+    run = runs[0]
+    jobs = read(f"actions/runs/{run['id']}/jobs?per_page=100")
+    require(jobs['total_count'] == len(jobs['jobs']), '전체 CI 작업을 확인하지 못했습니다.')
+    validate_ci(run, jobs['jobs'], sha, pr['head']['ref'])
+    checks = [check for page in read(f'commits/{sha}/check-runs?filter=latest&per_page=100', True)
+              for check in page['check_runs']]
+    comments = [c for page in read(f'issues/{number}/comments?per_page=100', True) for c in page]
+    validate_review(checks, comments, sha)
+    inline = [c for page in read(f'pulls/{number}/comments?per_page=100', True) for c in page]
+    require(not any(c['user']['login'] == 'coderabbitai[bot]' for c in inline),
+            '인라인 리뷰 의견이 있는 PR은 파일럿 자동 병합 대상이 아닙니다.')
+    latest = read(f'pulls/{number}')
+    validate(latest, files, sha, issue)
+    require(latest['base']['sha'] == pr['base']['sha'], '검증 중 develop이 변경되었습니다.')
+    return run['id']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('pr', type=int)
+    parser.add_argument('issue', type=int)
+    parser.add_argument('sha')
+    args = parser.parse_args()
+    if min(args.pr, args.issue) <= 0 or not re.fullmatch(SHA, args.sha):
+        parser.error('양의 PR/이슈 번호와 소문자 40자리 SHA가 필요합니다.')
+    try:
+        run = run_gate(args.pr, args.issue, args.sha)
+    except (Blocked, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        print(f'검증 차단: {error}', file=sys.stderr)
+        return 1
+    print(f'검증 통과: PR #{args.pr}, 이슈 #{args.issue}, SHA {args.sha}, CI {run}. 병합은 수행하지 않았습니다.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
