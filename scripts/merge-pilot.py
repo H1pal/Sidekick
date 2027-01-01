@@ -114,6 +114,20 @@ def tree_entries(tree_sha):
     return {path: entry for path, entry in paths.items() if entry[1] != 'tree'}
 
 
+def latest_run(runs):
+    require(runs, 'PR CI 실행이 없습니다.')
+    numbers = [run['run_number'] for run in runs]
+    require(all(type(number) is int and number > 0 for number in numbers)
+            and len(set(numbers)) == len(numbers), '최신 PR CI 실행을 특정할 수 없습니다.')
+    return max(runs, key=lambda run: run['run_number'])
+
+
+def current_run(sha):
+    data = read(f'actions/workflows/{WORKFLOW}/runs?event=pull_request&head_sha={sha}&per_page=100')
+    require(data['total_count'] == len(data['workflow_runs']), '전체 PR CI 실행을 확인하지 못했습니다.')
+    return latest_run(data['workflow_runs'])
+
+
 def run_gate(number, issue, sha):
     base_sha = develop_sha()
     pr = read(f'pulls/{number}')
@@ -135,10 +149,8 @@ def run_gate(number, issue, sha):
     validate_trees(tree_entries(base_commit['tree']['sha']), tree_entries(head_commit['tree']['sha']))
     linked_issue = read(f'issues/{issue}')
     require(linked_issue['state'] == 'open' and 'pull_request' not in linked_issue, '열린 작업 이슈가 필요합니다.')
-    runs = read(f'actions/workflows/{WORKFLOW}/runs?event=pull_request&head_sha={sha}&per_page=100')['workflow_runs']
-    require(len(runs) == 1, '동일 SHA의 PR CI 실행을 하나로 특정할 수 없습니다.')
-    run = runs[0]
-    jobs = read(f"actions/runs/{run['id']}/jobs?per_page=100")
+    run = current_run(sha)
+    jobs = read(f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100")
     require(jobs['total_count'] == len(jobs['jobs']), '전체 CI 작업을 확인하지 못했습니다.')
     validate_ci(run, jobs['jobs'], sha, pr['head']['ref'])
     validate_evidence(jobs['jobs'], number, merge_sha)
@@ -154,6 +166,9 @@ def run_gate(number, issue, sha):
     validate_base(latest, base_sha)
     require(latest.get('merge_commit_sha') == merge_sha and develop_sha() == base_sha,
             '검증 중 develop 또는 PR 통합 커밋이 변경되었습니다.')
+    latest_ci = current_run(sha)
+    require(all(latest_ci[key] == run[key] for key in ('id', 'run_attempt', 'conclusion')),
+            '검증 중 PR CI 실행이 변경되었습니다.')
     return run['id']
 
 
