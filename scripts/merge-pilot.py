@@ -39,6 +39,28 @@ def validate(pr, files, sha, issue):
             '파일럿은 docs/ 아래 Markdown 추가·수정만 허용합니다.')
 
 
+def validate_base(pr, base_sha):
+    require(re.fullmatch(SHA, base_sha) and pr['base']['sha'] == base_sha,
+            'PR 기준 SHA가 현재 develop과 다릅니다.')
+
+
+def validate_trees(old, new):
+    changed = {path for path in old.keys() | new.keys() if old.get(path) != new.get(path)}
+    require(changed and all(
+        re.fullmatch(r'docs/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.md', path)
+        and path in new and new[path][:2] == ('100644', 'blob')
+        and (path not in old or old[path][:2] == ('100644', 'blob')) for path in changed
+    ), '파일럿은 일반 Markdown 파일의 추가·수정만 허용합니다.')
+
+
+def validate_evidence(jobs, number, merge_sha):
+    expected = f'PR evidence {number} {merge_sha}'
+    matches = [step for job in jobs if job['name'] == 'branch-policy'
+               for step in job.get('steps', []) if step['name'] == expected]
+    require(len(matches) == 1 and matches[0]['conclusion'] == 'success',
+            '대상 PR의 정확한 통합 커밋을 검사한 CI 근거가 없습니다.')
+
+
 def validate_ci(run, jobs, sha, branch):
     require(run['event'] == 'pull_request' and run['head_sha'] == sha
             and run['head_branch'] == branch and run['head_repository']['full_name'] == REPO
@@ -78,16 +100,39 @@ def read(endpoint, paginate=False):
     return json.loads(subprocess.check_output([*args, f'repos/{REPO}/{endpoint}'], text=True))
 
 
+def develop_sha():
+    return read('git/ref/heads/develop')['object']['sha']
+
+
+def tree_entries(tree_sha):
+    require(re.fullmatch(SHA, tree_sha), '유효한 Git 트리 SHA가 필요합니다.')
+    tree = read(f'git/trees/{tree_sha}?recursive=1')
+    require(tree['sha'] == tree_sha and tree['truncated'] is False, '전체 Git 트리를 읽지 못했습니다.')
+    entries = tree['tree']
+    paths = {entry['path']: (entry['mode'], entry['type'], entry['sha']) for entry in entries}
+    require(len(paths) == len(entries), 'Git 트리 경로가 중복되었습니다.')
+    return {path: entry for path, entry in paths.items() if entry[1] != 'tree'}
+
+
 def run_gate(number, issue, sha):
+    base_sha = develop_sha()
     pr = read(f'pulls/{number}')
+    validate_base(pr, base_sha)
     files = [f for page in read(f'pulls/{number}/files?per_page=100', True) for f in page]
     require(len(files) == pr['changed_files'], '전체 변경 파일을 확인하지 못했습니다.')
     validate(pr, files, sha, issue)
-    base_sha = pr['base']['sha']
-    require(re.fullmatch(SHA, base_sha), '기준 브랜치 SHA가 유효하지 않습니다.')
     comparison = read(f'compare/{base_sha}...{sha}')
     require(comparison['status'] == 'ahead' and comparison['merge_base_commit']['sha'] == base_sha,
             '현재 develop을 포함한 PR head만 검증할 수 있습니다.')
+    merge_sha = pr.get('merge_commit_sha') or ''
+    require(re.fullmatch(SHA, merge_sha), 'PR 통합 커밋을 확인하지 못했습니다.')
+    base_commit = read(f'git/commits/{base_sha}')
+    head_commit = read(f'git/commits/{sha}')
+    merge_commit = read(f'git/commits/{merge_sha}')
+    require([parent['sha'] for parent in merge_commit['parents']] == [base_sha, sha]
+            and merge_commit['tree']['sha'] == head_commit['tree']['sha'],
+            '통합 커밋의 부모와 트리가 현재 기준 및 PR head와 일치하지 않습니다.')
+    validate_trees(tree_entries(base_commit['tree']['sha']), tree_entries(head_commit['tree']['sha']))
     linked_issue = read(f'issues/{issue}')
     require(linked_issue['state'] == 'open' and 'pull_request' not in linked_issue, '열린 작업 이슈가 필요합니다.')
     runs = read(f'actions/workflows/{WORKFLOW}/runs?event=pull_request&head_sha={sha}&per_page=100')['workflow_runs']
@@ -96,6 +141,7 @@ def run_gate(number, issue, sha):
     jobs = read(f"actions/runs/{run['id']}/jobs?per_page=100")
     require(jobs['total_count'] == len(jobs['jobs']), '전체 CI 작업을 확인하지 못했습니다.')
     validate_ci(run, jobs['jobs'], sha, pr['head']['ref'])
+    validate_evidence(jobs['jobs'], number, merge_sha)
     checks = [check for page in read(f'commits/{sha}/check-runs?filter=latest&per_page=100', True)
               for check in page['check_runs']]
     comments = [c for page in read(f'issues/{number}/comments?per_page=100', True) for c in page]
@@ -105,7 +151,9 @@ def run_gate(number, issue, sha):
             '인라인 리뷰 의견이 있는 PR은 파일럿 자동 병합 대상이 아닙니다.')
     latest = read(f'pulls/{number}')
     validate(latest, files, sha, issue)
-    require(latest['base']['sha'] == pr['base']['sha'], '검증 중 develop이 변경되었습니다.')
+    validate_base(latest, base_sha)
+    require(latest.get('merge_commit_sha') == merge_sha and develop_sha() == base_sha,
+            '검증 중 develop 또는 PR 통합 커밋이 변경되었습니다.')
     return run['id']
 
 

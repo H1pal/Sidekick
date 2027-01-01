@@ -43,6 +43,33 @@ class PilotTest(unittest.TestCase):
             with self.assertRaises(pilot.Blocked):
                 pilot.validate_ci(run, invalid, sha, 'refactor/#61-docs')
 
+    def test_fixed_tree_diff_rejects_nonregular_files(self):
+        loader.exec_module(pilot)
+        old = {'docs/pilot.md': ('100644', 'blob', 'a' * 40)}
+        pilot.validate_trees(old, {'docs/pilot.md': ('100644', 'blob', 'b' * 40)})
+        for new in ({}, {'docs/pilot.md': ('120000', 'blob', 'b' * 40)},
+                    {'docs/pilot.md': ('100755', 'blob', 'b' * 40)},
+                    dict(old, **{'scripts/new.md': ('100644', 'blob', 'b' * 40)})):
+            with self.assertRaises(pilot.Blocked):
+                pilot.validate_trees(old, new)
+
+    def test_ci_binds_pr_and_tested_merge_commit(self):
+        loader.exec_module(pilot)
+        merge = 'c' * 40
+        job = {'name': 'branch-policy', 'steps': [
+            {'name': f'PR evidence 62 {merge}', 'conclusion': 'success'}]}
+        pilot.validate_evidence([job], 62, merge)
+        for number, sha in ((63, merge), (62, 'd' * 40)):
+            with self.assertRaises(pilot.Blocked):
+                pilot.validate_evidence([job], number, sha)
+
+    def test_current_base_must_match_both_snapshots(self):
+        loader.exec_module(pilot)
+        first = {'base': {'sha': 'a' * 40}}
+        pilot.validate_base(first, 'a' * 40)
+        with self.assertRaises(pilot.Blocked):
+            pilot.validate_base(first, 'b' * 40)
+
     def test_review_must_be_fresh_and_have_no_findings(self):
         self.assertTrue(path.is_file(), 'merge pilot is not implemented')
         loader.exec_module(pilot)
