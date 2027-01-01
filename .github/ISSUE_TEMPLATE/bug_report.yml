@@ -61,6 +61,12 @@ body:
       required: true
 
   - type: textarea
+    id: release-impact
+    attributes:
+      label: 배포 영향
+      description: 영향받는 배포 버전과 핫픽스·롤백이 필요한지 적어 주세요.
+
+  - type: textarea
     id: evidence
     attributes:
       label: 로그 및 참고 자료
