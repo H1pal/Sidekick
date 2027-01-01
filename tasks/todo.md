@@ -11,7 +11,7 @@
 - [ ] 새 Draft PR·CI·정식 독립 `Approve` — 게시 전 snapshot 대기, W1 승인 게이트 미완료
 - [ ] #29 저장/설정·W4 수동 검증 및 후속 일정 재계획; M0/MVP·출시 게이트 미완료 유지
 
-[실행 가이드](../docs/verification/idea-junit.md)와 [12월 7일 실행 기록](execution-log.md)에 재현·부분 통과·실패를 구분한다. 아래 과거 기록은 보존한다.
+[실행 가이드](../docs/verification/idea-junit.md)와 [12월 7일 실행 기록](execution-log.md)에 재현·부분 통과·실패를 구분한다. 아래 과거 기록은 보존한다. 과거의 정식 `Approve` 대기 상태는 당시 기록이며, 현재 병합 조건은 [Git 작업 규칙](../docs/git-workflow.md)을 따른다.
 
 실제 구현·검증 증거가 있을 때만 완료 표시한다. 상세 범위와 의존성은 [로드맵](../docs/roadmap.md)을 따른다. 개발부터 실제 배포까지의 반복 순서는 [연속 실행 계획](continuous-plan.md), 근거와 질문 답변은 [실행 기록](execution-log.md)에 남긴다.
 

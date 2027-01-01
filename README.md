@@ -6,6 +6,8 @@ macOS 화면 가장자리에 머무르며 개발 상태를 보여주고, 필요�
 
 ## 현재 상태
 
+현재 병합 기준은 [Git 작업 규칙](docs/git-workflow.md)을 따른다. 아래 날짜별 기록에 나오는 정식 `Approve` 조건은 당시 기준이다.
+
 2026-11-14 개발을 재개했다. 사용자 선택에 따라 **주 1개 핵심 작업, 매주 금요일 23:59 KST 마감**으로 [주간 계획](tasks/plan.md)을 세웠다. 첫 목표는 11월 20일까지 기존 #37 종료 증거 수정의 재검증·리뷰·통합이다. actual Zero와 실제 JUnit E2E·저장/설정·최종 캐릭터·정식 배포는 남아 있다. 2027-03-05 게시 목표는 모든 출시 게이트와 외부 준비를 통과할 때만 유효하다.
 
 2026-11-16 확인: 문서 [PR #41](https://github.com/H1pal/Sidekick/pull/41)과 코드 [PR #42](https://github.com/H1pal/Sidekick/pull/42)는 11월 14일 이미 병합됐고 최신 push·PR CI는 각각 3개 SUCCESS다. 오늘 Astra의 병합 후 코드 리뷰는 필수 수정 0건이나 정식 `Approve` 증거는 미확보여서 W1 게이트는 미완료다. [#37은 OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 actual Zero·#27은 미완료다. 오늘의 공개 종료 API·정확 탭 조사는 구현이나 실제 IDE E2E 통과가 아니다. 근거와 검증 범위는 [실행 기록](tasks/execution-log.md)의 반복 12를 따른다.

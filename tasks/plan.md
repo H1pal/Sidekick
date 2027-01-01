@@ -1,5 +1,7 @@
 # Sidekick 개발 재개 주간 계획
 
+현재 병합 기준은 [Git 작업 규칙](../docs/git-workflow.md)을 따른다. 날짜별 기록과 지난 W1의 정식 `Approve` 조건은 당시 기준이며 새 병합의 차단 조건이 아니다.
+
 ## 2026-12-07 / 지연 #27의 실제 실행 검증
 
 이번 주 핵심 결과는 #27이며 재목표 마감은 **2026-12-11 금요일 23:59 KST**다. 원래 11월 27일과 재목표 12월 4일은 미달로 기록한다. 아래 역사적 표를 일괄 순연하지 않으며 #29 저장/설정과 W4 수동 검증은 미완료·후속 재계획 대상으로 둔다. Zero 종료 근거 포함 6개 기대 상태·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 assertion PASS 기준은 그대로다.
@@ -48,7 +50,7 @@ active 부모 `gpt-6.1-sol` 확인 후 Sol이 #27 테스트 전용 범위를 구
 
 주간표는 납품 결과이며 거대한 단일 PR의 범위가 아니다. 착수할 때 호출자·테스트·fixture·설정을 추적하고 실제 수정 파일 3~5개 이내의 검증 가능한 단위로 좁힌다. 특히 #29는 저장 계층→세션 연결→앱 설정, W6~7은 계약→서버→플러그인→UI 순서로 나누며 각 단위마다 검사·리뷰한다. 이미 있는 동작은 재사용하고 새 의존성·기능을 선행 추가하지 않는다.
 
-Swift 변경은 `./scripts/check.sh`, 개발 패키지는 `./scripts/package-dev.sh`를 사용한다. 플러그인은 Java 25에서 `./scripts/check-plugin.sh -PideaPath= verifyPlugin`으로 공식 SDK를 검사한다. W2의 `integrationTest`는 #27 전용 Gradle task이며 보통 단위검사와 분리한다. AppKit 자동 검사는 로그인한 GUI 세션에서 수행하고 물리 모니터·VoiceOver·최소 OS·성능 실측을 대신하지 않는다. 모든 통합은 CI 통과·독립 리뷰·독립 계정의 정식 `Approve`가 필요하며 `main` 출시는 별도 게이트를 유지한다. 정식 승인이 없으면 CI와 에이전트 독립 리뷰를 마쳐도 Draft PR로 대기하고 병합하지 않는다.
+Swift 변경은 `./scripts/check.sh`, 개발 패키지는 `./scripts/package-dev.sh`를 사용한다. 플러그인은 Java 25에서 `./scripts/check-plugin.sh -PideaPath= verifyPlugin`으로 공식 SDK를 검사한다. W2의 `integrationTest`는 #27 전용 Gradle task이며 보통 단위검사와 분리한다. AppKit 자동 검사는 로그인한 GUI 세션에서 수행하고 물리 모니터·VoiceOver·최소 OS·성능 실측을 대신하지 않는다. 모든 통합은 [Git 작업 규칙](../docs/git-workflow.md)에 따라 최신 커밋의 CI 통과·독립 리뷰·필수 수정 해결을 확인한다. GitHub의 정식 `Approve`는 프로젝트 병합 조건이 아니며 `main`의 출시 게이트는 별도로 유지한다.
 
 ## W1 현재 작업
 
