@@ -16,10 +16,12 @@ let package = Package(
   ],
   targets: [
     .target(name: "SidekickCore"),
+    .systemLibrary(name: "SystemSQLite3"),
     .target(
       name: "SidekickBridge",
       dependencies: [
         "SidekickCore",
+        "SystemSQLite3",
         .product(name: "NIOHTTP1", package: "swift-nio"),
         .product(name: "NIOPosix", package: "swift-nio"),
         .product(name: "DequeModule", package: "swift-collections"),
@@ -27,7 +29,7 @@ let package = Package(
     .target(name: "SidekickUI", dependencies: ["SidekickCore", "SidekickBridge"]),
     .executableTarget(name: "SidekickApp", dependencies: ["SidekickUI", "SidekickBridge"]),
     .testTarget(name: "SidekickCoreTests", dependencies: ["SidekickCore"]),
-    .testTarget(name: "SidekickBridgeTests", dependencies: ["SidekickBridge"]),
+    .testTarget(name: "SidekickBridgeTests", dependencies: ["SidekickBridge", "SystemSQLite3"]),
     .testTarget(name: "SidekickUITests", dependencies: ["SidekickUI", "SidekickBridge"]),
   ]
 )
