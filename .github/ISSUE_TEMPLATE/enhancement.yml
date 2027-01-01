@@ -1,0 +1,47 @@
+name: 개선 제안
+description: Sidekick의 기존 기능이나 개발 절차를 개선해 주세요.
+title: "[Enhancement] "
+labels: ["enhancement"]
+
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 개선 분야
+      options:
+        - UI/UX
+        - 성능/안정성
+        - 접근성
+        - 보안/개인정보
+        - 문서/개발 도구
+        - 빌드/배포
+        - 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 현재 상황
+    validations:
+      required: true
+
+  - type: textarea
+    id: improvement
+    attributes:
+      label: 개선 제안과 기대 효과
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 수용 기준과 검증 방법
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 영향 범위와 참고 자료
+      description: 의존성, 호환성, 배포나 롤백에 미치는 영향을 적어 주세요.

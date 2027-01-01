@@ -1,5 +1,7 @@
 # Sidekick 개발 재개 주간 계획
 
+현재 병합 기준은 [Git 작업 규칙](../docs/git-workflow.md)을 따른다. 날짜별 기록과 지난 W1의 정식 `Approve` 조건은 당시 기준이며 새 병합의 차단 조건이 아니다.
+
 ## 2026-12-07 / 지연 #27의 실제 실행 검증
 
 이번 주 핵심 결과는 #27이며 재목표 마감은 **2026-12-11 금요일 23:59 KST**다. 원래 11월 27일과 재목표 12월 4일은 미달로 기록한다. 아래 역사적 표를 일괄 순연하지 않으며 #29 저장/설정과 W4 수동 검증은 미완료·후속 재계획 대상으로 둔다. Zero 종료 근거 포함 6개 기대 상태·두 프로젝트 각 3개 혼합 0건·exact/closed/reused 최종 assertion PASS 기준은 그대로다.
@@ -8,7 +10,7 @@ active 부모 `gpt-6.1-sol` 확인 후 Sol이 #27 테스트 전용 범위를 구
 
 공식 IU-262.10315.125/full Java 25의 실제 격리 journey는 15개 실행 식별·12개 exact·두 프로젝트 각 3개 혼합 0건·closed/reused·정상 종료/IDE 오류 없음 검사를 통과했지만 **단일 테스트는 actual Zero만 기대 `NO_TESTS` 대비 `UNKNOWN`으로 실패**했다(1 test/1 failure/0 error/0 skip). 전체 수용은 미완료다. 단위 131/0/0/0·공식 Verifier Compatible·컴파일/구조 검증을 이 실패와 분리한다. 재현 명령과 경로 격리는 [실행 가이드](../docs/verification/idea-junit.md), 근거는 [실행 기록](execution-log.md)을 따른다.
 
-다음은 #37의 안전한 실행별 정상 완료 신호 설계·실제 검증 후 Zero를 재검사하는 것이다. 새 transport/auth 설계는 채택·구현되지 않았다. GPT-6 Astra의 전체 8개 코드/설정 독립 리뷰는 새 Critical/Required 0건이다. 새 Draft PR·CI는 게시 전 snapshot에서 대기이며 정식 독립 `Approve` 없이는 병합하지 않는다. W1 승인·#27/#37 전체·CHECK-M0/MVP·정식 배포는 완료로 바꾸지 않는다.
+다음은 #37의 안전한 실행별 정상 완료 신호 설계·실제 검증 후 Zero를 재검사하는 것이다. 새 transport/auth 설계는 채택·구현되지 않았다. GPT-6 Astra의 전체 8개 코드/설정 독립 리뷰는 새 Critical/Required 0건이다. 당시 기록: 새 Draft PR·CI는 게시 전 스냅샷에서 대기였고, 당시 정식 독립 `Approve`는 미확보였다. 이 기록은 #27/#37 전체·CHECK-M0/MVP·정식 배포 완료를 뜻하지 않는다. 현재 병합은 최신 커밋의 CI·독립 리뷰·필수 수정 해결로 판단한다.
 
 기준일: 2026-11-14 · 상태 확인: 2026-11-16 · 계획 이슈: [#40](https://github.com/H1pal/Sidekick/issues/40) · 사용자 선택: **주 1개 핵심 작업**
 
@@ -44,11 +46,11 @@ active 부모 `gpt-6.1-sol` 확인 후 Sol이 #27 테스트 전용 범위를 구
 
 ## 실행·검증 단위와 담당
 
-부모가 주간 목표를 배정하고 `dev_worker`가 코드·테스트, `docs_worker`가 확인된 상태·증거, `git_manager`가 이슈·브랜치·PR·CI·독립 리뷰·통합을 담당한다. 같은 파일은 한 명만 수정하며 공유 체크아웃 쓰기 중 Git 상태를 변경하지 않는다.
+주간 목표와 작업별 파일 소유권을 배정한다. 코드·테스트, 상태·증거 기록, 이슈·PR·CI·독립 리뷰·통합은 [공통 개발 지침](../AGENTS.md)에 따라 진행한다. 같은 파일은 한 명만 수정하며 공유 체크아웃 쓰기 중 Git 상태를 변경하지 않는다.
 
 주간표는 납품 결과이며 거대한 단일 PR의 범위가 아니다. 착수할 때 호출자·테스트·fixture·설정을 추적하고 실제 수정 파일 3~5개 이내의 검증 가능한 단위로 좁힌다. 특히 #29는 저장 계층→세션 연결→앱 설정, W6~7은 계약→서버→플러그인→UI 순서로 나누며 각 단위마다 검사·리뷰한다. 이미 있는 동작은 재사용하고 새 의존성·기능을 선행 추가하지 않는다.
 
-Swift 변경은 `./scripts/check.sh`, 개발 패키지는 `./scripts/package-dev.sh`를 사용한다. 플러그인은 Java 25에서 `./scripts/check-plugin.sh -PideaPath= verifyPlugin`으로 공식 SDK를 검사한다. W2의 `integrationTest`는 #27 전용 Gradle task이며 보통 단위검사와 분리한다. AppKit 자동 검사는 로그인한 GUI 세션에서 수행하고 물리 모니터·VoiceOver·최소 OS·성능 실측을 대신하지 않는다. 모든 통합은 CI 통과·독립 리뷰·독립 계정의 정식 `Approve`가 필요하며 `main` 출시는 별도 게이트를 유지한다. 정식 승인이 없으면 CI와 에이전트 독립 리뷰를 마쳐도 Draft PR로 대기하고 병합하지 않는다.
+Swift 변경은 `./scripts/check.sh`, 개발 패키지는 `./scripts/package-dev.sh`를 사용한다. 플러그인은 Java 25에서 `./scripts/check-plugin.sh -PideaPath= verifyPlugin`으로 공식 SDK를 검사한다. W2의 `integrationTest`는 #27 전용 Gradle task이며 보통 단위검사와 분리한다. AppKit 자동 검사는 로그인한 GUI 세션에서 수행하고 물리 모니터·VoiceOver·최소 OS·성능 실측을 대신하지 않는다. 모든 통합은 [Git 작업 규칙](../docs/git-workflow.md)에 따라 최신 커밋의 CI 통과·독립 리뷰·필수 수정 해결을 확인한다. GitHub의 정식 `Approve`는 프로젝트 병합 조건이 아니며 `main`의 출시 게이트는 별도로 유지한다.
 
 ## W1 현재 작업
 
@@ -58,7 +60,7 @@ W1 제품 범위는 #37의 `JUnitObserver.kt`와 `SMResultSummaryTest.kt` 두 �
 - [x] 검사 XML의 총수/실패/오류/skip과 Verifier 결과·검사한 source SHA 기록 — [새 검사 근거](execution-log.md)의 반복 11 후속
 - [x] #41/#42 최신 push·PR CI 각 3 SUCCESS와 11월 14일 develop 병합 확인 — 오늘 새 병합이 아님
 - [x] 11월 16일 Astra 병합 후 독립 코드 리뷰·actual Zero 후속 인계 — 필수 수정 0건, 기존 검사 재사용이며 정식 승인 대체 아님
-- [ ] 독립 계정의 정식 `Approve` 증거 확보·W1 게이트 완료 판정 — 현재 미확보, 병합 사실과 구분
+- 당시 W1 기준: 독립 계정의 정식 `Approve` 증거는 미확보였다. 병합 사실과 구분하며 현재 병합 조건으로 적용하지 않는다.
 
 문서 [PR #41](https://github.com/H1pal/Sidekick/pull/41)은 head `9849450` → merge `4ad0ed4`, 코드 [PR #42](https://github.com/H1pal/Sidekick/pull/42)는 head `f4eec3b` → merge `54c3cba`로 11월 14일 병합됐다. 11월 16일 조회한 두 `reviews` 배열은 비어 있어 정식 `Approve` 증거를 확보하지 못했다. 과거 승인 부재를 단정하거나 오늘 Astra 리뷰를 소급 승인으로 쓰지 않는다. #37은 [OPEN으로 정정](https://github.com/H1pal/Sidekick/issues/37#issuecomment-6906391886)했으며 W1 게이트·actual Zero·#37 전체는 미완료다. #41의 지원 Xcode 원격 검사와 로컬 CLT 컴파일 실패는 기존 결과이며 오늘 재실행하지 않았다.
 
@@ -70,7 +72,7 @@ W1 게이트가 미완료인 동안에도 W2 실제 IDE 검증을 위한 독립 
 
 | 준비 | 권장 해소 기한 | 차단되는 작업 |
 | --- | --- | --- |
-| 독립 GitHub 계정 리뷰어·정식 `Approve` 확보 | 2026-11-20 권장 | W1 게이트의 승인 증거 미확보; 11월 16일 조회한 협업자/인증은 H1pal뿐. 새 PR은 CI·에이전트 리뷰 후에도 정식 승인 전 Draft·미병합 |
+| 당시 W1의 정식 `Approve` 증거 | 당시 2026-11-20 권장 | 11월 16일 조회 시 협업자·인증 계정이 H1pal뿐이라 미확보. 현재 병합 차단 요인 아님 |
 | 로컬 Xcode/지원 툴체인 복구 | 2026-11-20 권장 | #29·향후 Swift 전체/GUI 검사·개발 패키지; 현재 CLT 6.4 매크로 컴파일 실패를 원격 CI와 구분 |
 | 물리 모니터·최소 OS 검증 장비 확보 | 2026-12-04 | W4 수동 검증·W12 최소 OS; 없는 조합을 지원 완료로 쓰지 않음 |
 | Q-03 기본 캐릭터 자산/이용 조건 결정 | 2026-12-25 | W8 최종 표현; 현재 발바닥은 임시 외형 |
